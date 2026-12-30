@@ -439,6 +439,7 @@
       '<p>Escolha uma das <strong>13 regiões intermediárias do IBGE</strong> e veja os parlamentares com voto nela, ' +
       'os municípios e a gestão registrada. A mesma leitura serve para prefeitura, parlamentar, associação e assessoria. ' +
       'A área dos 6 COBs continua no painel abaixo, como divisão da instituição de exemplo.</p>' +
+      '<div class="vp-map" id="vp-map"></div>' +
       '<div class="vp-aud" role="group" aria-label="Leitura por público">' +
       Object.keys(AUDIENCES).map((k) =>
         '<button type="button" data-aud="' + k + '"' + (k === 'assessoria' ? ' class="vp-on" aria-pressed="true"' : ' aria-pressed="false"') + '>' +
@@ -536,8 +537,77 @@
       });
     }
 
+    /* Mapa de Minas por região (malha oficial do IBGE, ver mapa-mg.js):
+       tocar numa região abre a mesma leitura da lista abaixo. */
+    const MAP = window.PAINEL_MAPA_MG || null;
+    const MAP_LABELS = {
+      3101: ['Belo', 'Horizonte'], 3102: ['Montes Claros'], 3103: ['Teófilo Otoni'],
+      3104: ['Governador', 'Valadares'], 3105: ['Ipatinga'], 3106: ['Juiz de', 'Fora'],
+      3107: ['Barbacena'], 3108: ['Varginha'], 3109: ['Pouso', 'Alegre'],
+      3110: ['Uberaba'], 3111: ['Uberlândia'], 3112: ['Patos de', 'Minas'], 3113: ['Divinópolis']
+    };
+    const MAP_LABEL_POS = { 3104: [818, 418], 3106: [752, 648], 3107: [622, 652] };
+    let mapPaths = [];
+    function updateMapSelection(val) {
+      mapPaths.forEach((p) => {
+        const on = val !== '' && Number(p.getAttribute('data-region-idx')) === Number(val);
+        p.classList.toggle('vp-on', on);
+        p.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) p.parentNode.appendChild(p); // realce por cima das vizinhas
+      });
+      const cap = $('vp-map-selected');
+      if (cap) {
+        cap.textContent = val === ''
+          ? 'Toque numa região do mapa ou use a lista abaixo.'
+          : 'Região selecionada: ' + regionData.regions[Number(val)].nome + '.';
+      }
+    }
+    function buildMap() {
+      const box = $('vp-map');
+      if (!box || !MAP || !MAP.paths) return;
+      const maxTotal = Math.max.apply(null, regionData.regions.map((r) => r.total)) || 1;
+      const paths = regionData.regions.map((r) => {
+        const d = MAP.paths[r.id];
+        if (!d) return '';
+        const intensity = 0.16 + 0.72 * Math.sqrt(r.total / maxTotal);
+        return '<path d="' + d + '" data-region-idx="' + r.idx + '" tabindex="0" role="button" aria-pressed="false" ' +
+          'aria-label="Região ' + esc(r.nome) + ', ' + fmt(r.cities.length) + ' municípios. Ativar para ver parlamentares, municípios e gestão." ' +
+          'style="fill-opacity:' + intensity.toFixed(2) + '"><title>' + esc(r.nome) + ' — ' + fmt(r.cities.length) + ' municípios</title></path>';
+      }).join('');
+      const labels = regionData.regions.map((r) => {
+        const pos = MAP_LABEL_POS[r.id] || (MAP.labels && MAP.labels[r.id]);
+        if (!pos) return '';
+        const lines = MAP_LABELS[r.id] || [r.nome];
+        const y0 = pos[1] - (lines.length - 1) * 16;
+        return '<text x="' + pos[0] + '" y="' + y0 + '">' +
+          lines.map((l, i) => '<tspan x="' + pos[0] + '" dy="' + (i === 0 ? 0 : 32) + '">' + esc(l) + '</tspan>').join('') + '</text>';
+      }).join('');
+      box.innerHTML =
+        '<svg viewBox="' + esc(MAP.viewBox) + '" role="group" aria-label="Mapa de Minas Gerais dividido nas 13 regiões intermediárias do IBGE">' +
+        paths + labels + '</svg>' +
+        '<div class="vp-map-legend"><span>Menos votos</span><i aria-hidden="true"></i><span>Mais votos na região</span></div>' +
+        '<p class="vp-hint" id="vp-map-selected">Toque numa região do mapa ou use a lista abaixo.</p>' +
+        '<p class="vp-hint">Intensidade da cor pelos votos de cada região na base de demonstração (não homologada com o TSE). ' +
+        'Contornos: ' + esc(MAP.fonte) + '.</p>';
+      mapPaths = Array.prototype.slice.call(box.querySelectorAll('path[data-region-idx]'));
+      const choose = (idx) => {
+        $('vp-region-select').value = String(idx);
+        shownPeople = 30; shownCities = 30;
+        render();
+        const results = $('vp-region-results');
+        if (results) results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      mapPaths.forEach((p) => {
+        p.addEventListener('click', () => choose(p.getAttribute('data-region-idx')));
+        p.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(p.getAttribute('data-region-idx')); }
+        });
+      });
+    }
+
     function render() {
       const val = $('vp-region-select').value;
+      updateMapSelection(val);
       const extra = $('vp-region-extra');
       const box = $('vp-region-results');
       if (val === '') {
@@ -597,6 +667,7 @@
     }));
     ['vp-region-select', 'vp-region-esfera', 'vp-region-order'].forEach((id) =>
       $(id).addEventListener('change', () => { shownPeople = 30; shownCities = 30; render(); }));
+    buildMap();
   }
 
   function toolbar() {

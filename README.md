@@ -6,7 +6,7 @@ avaliação de produto de 30/12/2026: **assessorias militares/instituições**
 (núcleo) e **consultorias/profissionais de relações institucionais**
 (caminho mais rápido para os primeiros pagantes).
 
-**Reformulada para apresentação (1.2), ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
+**Reformulada para apresentação (1.2) e com mapa de Minas por região (1.3), ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
 em `~/workspace/painel-cbmmg/` não foram alterados.
 
 ## O que esta versão tem
@@ -21,6 +21,11 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
   instituição, estado, rótulo e lista das regiões/comandos, cor
   principal e planos-hipótese. O botão **Configurar cliente** permite
   testar a troca de identidade no navegador (salva só neste aparelho).
+- **Mapa de Minas por região:** mapa clicável das 13 regiões
+  intermediárias na seção “Comece pela região do estado” — tocar numa
+  região abre a mesma leitura da lista (que continua como alternativa),
+  com intensidade de cor pelos votos da região na base de demonstração,
+  legenda e realce da região selecionada.
 - **Busca por região do estado:** porta de entrada por uma das
   **13 regiões intermediárias do IBGE** em Minas Gerais, com
   parlamentares com voto na região (ordenáveis por votos,
@@ -56,7 +61,15 @@ documentação em `https://servicodados.ibge.gov.br/api/docs/localidades`),
 casado com os 853 municípios da base por nome normalizado, com 5
 variantes ortográficas casadas manualmente (detalhe em `regioes.js`).
 Contagens conferidas: as 13 regiões somam os 853 municípios e os votos
-regionais somam o total da base. A área dos 6 COBs continua no painel
+regionais somam o total da base. Os contornos do mapa vêm da **malha
+oficial do IBGE (API de Malhas)**, qualidade mínima, consultada em
+30/12/2026, uma requisição por região intermediária
+(`https://servicodados.ibge.gov.br/api/v3/malhas/regioes-intermediarias/{codigo}?formato=application/vnd.geo+json&qualidade=minima`,
+códigos 3101 a 3113; documentação em
+`https://servicodados.ibge.gov.br/api/docs/malhas`), convertidos para
+caminhos SVG leves em `mapa-mg.js` (projeção equirretangular com
+correção de latitude e simplificação leve adicional). Contorno de
+referência territorial, não é carta oficial. A área dos 6 COBs continua no painel
 como divisão da instituição de exemplo; região intermediária é a
 divisão do estado, defensável para qualquer público. Em outro estado,
 o agrupamento deve ser recarregado da mesma API na implantação.
@@ -95,6 +108,7 @@ o agrupamento deve ser recarregado da mesma API na implantação.
 - `apresentacao.html` — apresentação comercial curta, compartilhável
 - `config.js` — configuração por cliente (editar por implantação)
 - `regioes.js` — regiões intermediárias do IBGE e agrupamento dos 853 municípios (fonte no cabeçalho do arquivo)
+- `mapa-mg.js` — contornos SVG das 13 regiões a partir da malha oficial do IBGE (fonte no cabeçalho do arquivo)
 - `comercial.js` / `comercial.css` — abertura, busca por região, apresentação, configuração e relatório
 - `manifest.webmanifest`, `sw.js`, `pwa.js`, `icons/`, `favicon.ico`, `404.html` — PWA e hospedagem
 
