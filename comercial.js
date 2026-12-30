@@ -112,11 +112,11 @@
       '<li><strong>Parlamentar:</strong> onde está forte na região e quais municípios sustentam a votação.</li>' +
       '<li><strong>Associação/consultoria:</strong> pauta a partir dos parlamentares da região dos associados ou clientes.</li></ul>' +
       '<h2>O que a ferramenta entrega</h2><ul>' +
-      '<li><strong>Busca por região do estado:</strong> escolha a região intermediária do IBGE e veja parlamentares com voto, municípios e gestão — leitura para prefeitura, parlamentar, associação e assessoria sobre a mesma base.</li>' +
+      '<li><strong>Busca por região do estado:</strong> escolha a região intermediária do IBGE e veja parlamentares com voto, municípios e gestão — leitura para prefeitura, parlamentar, associação e assessoria sobre a mesma base. O filtro de região do diretório, da ficha, dos municípios e da gestão usa as mesmas 13 regiões.</li>' +
       '<li><strong>Relacionamento territorial:</strong> votação de deputados estaduais e federais por município e por região do estado.</li>' +
       '<li><strong>Ficha do parlamentar:</strong> distribuição regional dos votos, municípios fortes e histórico registrado.</li>' +
       '<li><strong>Gestão completa:</strong> relacionamentos, demandas, projetos, emendas (indicação → empenho → pagamento → entrega) e entregas, com histórico.</li>' +
-      '<li><strong>Relatório para a chefia:</strong> resumo exportável para comando, diretoria ou cliente.</li>' +
+      '<li><strong>Relatório para a chefia:</strong> resumo exportável para chefia, diretoria ou cliente.</li>' +
       '<li><strong>Configuração por cliente:</strong> instituição, estado, regiões do cliente e identidade próprios; uso no celular como aplicativo instalável.</li></ul>' +
       '<h2>Planos (hipóteses a testar na validação)</h2><div class="vp-grid">' + planos + '</div>' +
       '<p>Licença anual com implantação configurada, treinamento e suporte. Valores de referência de mercado: instituições já pagam de R$ 32 mil a R$ 75 mil/ano por monitoramento legislativo genérico; aqui o recorte é territorial e de gestão da assessoria.</p>' +
@@ -179,7 +179,7 @@
     const counts = {};
     types.forEach((t) => { counts[t] = 0; });
     try {
-      Object.keys(localStorage).filter((k) => k.indexOf('CBMMG_GESTAO_') === 0).forEach((k) => {
+      Object.keys(localStorage).filter((k) => k.indexOf('CBMMG_GESTAO_') === 0) /* chave interna legada: preserva a gestão já salva no aparelho; não aparece na tela */.forEach((k) => {
         const data = JSON.parse(localStorage.getItem(k) || '{}');
         types.forEach((t) => {
           const arr = data && data.records && data.records[t];
@@ -298,7 +298,7 @@
 
   function featuresSection() {
     const feats = [
-      ['Busca por região do estado', 'As 13 regiões intermediárias do IBGE em MG: parlamentares com voto, municípios e gestão da região.'],
+      ['Busca por região do estado', 'As 13 regiões intermediárias do IBGE em MG: parlamentares com voto, municípios e gestão da região — o mesmo recorte no diretório, na ficha do parlamentar, nos municípios e na gestão.'],
       ['Ficha do parlamentar', 'Distribuição regional dos votos, municípios fortes, partido, esfera e situação eleitoral.'],
       ['Gestão com histórico', 'Relacionamentos, demandas, projetos, emendas e entregas registrados pela equipe.'],
       ['Emendas acompanhadas', 'Indicação, empenho, pagamento e entrega como etapas separadas, sem confundir promessa com entrega.'],
@@ -405,7 +405,7 @@
       return ci != null && regionData.cityRegion[ci] === region.idx;
     };
     try {
-      Object.keys(localStorage).filter((k) => k.indexOf('CBMMG_GESTAO_') === 0).forEach((k) => {
+      Object.keys(localStorage).filter((k) => k.indexOf('CBMMG_GESTAO_') === 0) /* chave interna legada: preserva a gestão já salva no aparelho; não aparece na tela */.forEach((k) => {
         const data = JSON.parse(localStorage.getItem(k) || '{}');
         const rec = (data && data.records) || {};
         const projectCity = new Map((rec.projetos || []).map((p) => [p.id, p.municipio]));
@@ -687,83 +687,21 @@
   }
 
 
-  /* ---------- Frente comercial sem vinculação institucional ----------
-     A divisão principal é a região intermediária do IBGE. A divisão
-     interna por comandos da instituição de origem da base continua
-     existindo por dentro apenas como exemplo de região configurável
-     do cliente (ver config.js), sem aparecer como padrão para
-     prefeitura, parlamentar ou associação. */
-  const RELABEL = [
-    [/Votação por Comando Operacional/g, 'Votação por região do cliente (exemplo configurável)'],
-    [/Regiões dos COBs/g, 'Regiões do cliente (exemplo configurável)'],
-    [/Mapa territorial do CBMMG/g, 'Mapa territorial do exemplo'],
-    [/REGIONALIZAÇÃO CBMMG/g, 'REGIÃO DO CLIENTE · EXEMPLO'],
-    [/equipe CBMMG/g, 'equipe do cliente'],
-    [/área territorial do CBMMG/g, 'área territorial configurável do cliente'],
-    [/Mapa: CBMMG/g, 'Mapa do exemplo'],
-    [/elaborado pelo CBMMG/g, 'do exemplo configurável'],
-    [/distribuição territorial dos seis COBs/g, 'distribuição territorial do exemplo'],
-    [/Comando Operacional/g, 'região do cliente'],
-    [/seis COBs/g, 'regiões do exemplo'],
-    [/Todos os COBs/g, 'Todas as regiões do exemplo'],
-    [/COBs com registros/g, 'Regiões com registros'],
-    [/Distribuição por COB/g, 'Distribuição por região do exemplo'],
-    [/Auditoria da cobertura por COB/g, 'Auditoria da cobertura por região do exemplo'],
-    [/Municípios\/COB/g, 'Municípios/região'],
-    [/Municípios do COB/g, 'Municípios da região'],
-    [/município do COB/g, 'município da região'],
-    [/neste COB/g, 'nesta região'],
-    [/do COB/g, 'da região'],
-    [/ao COB/g, 'à região'],
-    [/COB responsável/g, 'região do exemplo'],
-    [/COB com votos/g, 'Região do exemplo com votos'],
-    [/COB divergente/g, 'Região divergente'],
-    [/município\/COB/g, 'município/região'],
-    [/(\d)º COB/g, 'Região $1 do exemplo'],
-    [/COBs/g, 'regiões do exemplo'],
-    [/COB/g, 'região do exemplo'],
-    [/CBMMG/g, 'instituição de exemplo']
-  ];
-  const relabelText = (s) => RELABEL.reduce((acc, [re, to]) => acc.replace(re, to), s);
-  let relabeling = false;
-  function relabelFront(root) {
-    if (relabeling || !root) return;
-    relabeling = true;
-    try {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode: (n) => {
-          const tag = n.parentNode && n.parentNode.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
-          return /COB|CBMMG|Comando Operacional/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-        }
-      });
-      const nodes = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode);
-      nodes.forEach((n) => { n.nodeValue = relabelText(n.nodeValue); });
-      root.querySelectorAll('[aria-label],[title],[placeholder]').forEach((el) => {
-        ['aria-label', 'title', 'placeholder'].forEach((attr) => {
-          const v = el.getAttribute(attr);
-          if (v && /COB|CBMMG/.test(v)) el.setAttribute(attr, relabelText(v));
-        });
-      });
-      const brasao = root.querySelector('img[alt*="Brasão"]');
-      if (brasao) brasao.style.display = 'none';
-    } finally { relabeling = false; }
-  }
+  /* ---------- Frente comercial por região do IBGE ----------
+     Diretório, ficha, municípios, gestão, auditoria e relatórios usam
+     as 13 regiões intermediárias do IBGE (a base incorporada já traz
+     a região de cada município). Não há camada de renomeação: o que
+     aparece na tela é a divisão real usada nos filtros. Restam apenas
+     identificadores internos legados (ids e chave de armazenamento da
+     gestão), invisíveis, para não perder registros já salvos no
+     aparelho. O painel-resumo da home sai da frente porque a porta de
+     entrada é o mapa por região, logo acima. */
   function neutralizeFront() {
-    // Seção de comandos da home sai da frente: a porta é o mapa por região.
     const grid = document.getElementById('homeCobGrid');
     if (grid) {
       const panel = grid.closest('.panel') || grid.parentElement;
       if (panel) panel.style.display = 'none';
     }
-    relabelFront(document.body);
-    // Conteúdo dinâmico do painel (fichas, listas, gestão) também é relido.
-    let timer = null;
-    new MutationObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(() => relabelFront(document.body), 120);
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   function bottomNavRegions() {
     const btn = document.querySelector('.navbtn[data-page="cobs"]');

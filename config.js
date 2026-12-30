@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    Este é o arquivo de configuração por cliente da demonstração.
    Para implantar em outra instituição, edite os valores abaixo:
-   instituição, estado, rótulo e lista das regiões/comandos e a
+   instituição, estado, rótulo e lista das regiões e a
    cor principal. A tela "Configurar cliente" do painel também
    permite testar essas trocas no navegador (ficam salvas só
    neste aparelho e prevalecem sobre este arquivo).
@@ -11,9 +11,9 @@
    ATENÇÃO — limite da demonstração: trocar instituição, estado
    e regiões aqui muda a identidade e os rótulos exibidos, mas a
    BASE DE DADOS continua sendo a de exemplo (Minas Gerais,
-   130 deputados, 853 municípios, 13 regiões do IBGE; a divisão
-   interna por comandos da instituição de origem fica apenas como
-   exemplo de região configurável do cliente, fora da frente). Carregar a
+   130 deputados, 853 municípios, 13 regiões intermediárias do
+   IBGE em todos os filtros, na ficha, na gestão e nos relatórios).
+   Carregar a
    base de outro estado/instituição exige a carga de dados do
    TSE e a homologação previstas para a versão comercial.
    ============================================================ */
@@ -22,17 +22,27 @@ window.PAINEL_CONFIG = {
     nome: 'Vínculo Parlamentar',
     nomeProvisorio: true,
     slogan: 'Relacionamento territorial e gestão parlamentar para assessorias e profissionais de relações institucionais',
-    versao: 'Demonstração comercial 1.4 · 30/12/2026'
+    versao: 'Demonstração comercial 1.5 · 30/12/2026'
   },
   cliente: {
     instituicao: 'Instituição demonstrativa',
     estado: 'Minas Gerais',
     uf: 'MG',
-    regioesRotulo: 'Regiões do cliente (configurável)',
+    regioesRotulo: 'Regiões intermediárias do IBGE (Minas Gerais)',
     regioes: [
-      'Região do cliente 1 (exemplo configurável)',
-      'Região do cliente 2 (exemplo configurável)',
-      'Região do cliente 3 (exemplo configurável)'
+      'Belo Horizonte',
+      'Montes Claros',
+      'Teófilo Otoni',
+      'Governador Valadares',
+      'Ipatinga',
+      'Juiz de Fora',
+      'Barbacena',
+      'Varginha',
+      'Pouso Alegre',
+      'Uberaba',
+      'Uberlândia',
+      'Patos de Minas',
+      'Divinópolis'
     ],
     corPrimaria: '#123a5f',
     corSecundaria: '#0d2c49'

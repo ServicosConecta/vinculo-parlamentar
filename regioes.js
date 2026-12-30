@@ -12,9 +12,11 @@
    Letras" = São Tomé das Letras; "Sem Peixe" = Sem-Peixe.
    A API grafava a região 3106 como "Juíz de Fora"; exibimos a
    grafia usual "Juiz de Fora".
-   A área dos 6 COBs continua disponível no painel como divisão da
-   instituição de exemplo; região intermediária é a divisão do
-   estado para prefeituras, parlamentares, associações e assessorias.
+   Esta é a divisão usada em toda a frente comercial: mapa, busca
+   por região, filtro do diretório de parlamentares, ficha,
+   municípios, gestão, auditoria e relatórios. Na base incorporada
+   (index.html, dataset.c), o segundo campo de cada município é o
+   índice desta região, de 1 a 13, nesta mesma ordem.
    Limite: base de demonstração, votação não homologada com o TSE. */
 window.PAINEL_REGIOES = {
   divisao: 'Regiões intermediárias do IBGE (Minas Gerais)',

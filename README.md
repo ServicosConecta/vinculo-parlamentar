@@ -6,7 +6,7 @@ avaliação de produto de 30/12/2026: **assessorias militares/instituições**
 (núcleo) e **consultorias/profissionais de relações institucionais**
 (caminho mais rápido para os primeiros pagantes).
 
-**Reformulada para apresentação (1.2), com mapa de Minas por região (1.3) e sem vinculação institucional na frente (1.4): a divisão principal é a região intermediária do IBGE, e a barra inferior traz “Regiões”, que leva direto ao mapa. Ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
+**Reformulada para apresentação (1.2), com mapa de Minas por região (1.3), sem vinculação institucional na frente (1.4) e com o filtro de regiões corrigido para as 13 regiões intermediárias do IBGE em toda a frente (1.5): mapa, diretório de parlamentares, ficha, municípios, gestão, auditoria e relatórios usam a mesma divisão, e a barra inferior traz “Regiões”, que leva direto ao mapa. Ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
 em `~/workspace/painel-cbmmg/` não foram alterados.
 
 ## O que esta versão tem
@@ -17,10 +17,13 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
   abertura apresentando a ferramenta para assessorias e profissionais.
   Nenhum brasão oficial é usado como marca do produto e nenhuma
   instituição aparece como padrão na frente: prefeitura, parlamentar
-  e associação veem a região do IBGE como divisão principal. A divisão
-  interna por comandos da instituição de origem da base continua apenas
-  como exemplo de região configurável do cliente, discreta na
-  configuração (`config.js`).
+  e associação veem a região intermediária do IBGE como divisão em
+  todos os filtros. Não há camada de renomeação de divisão antiga:
+  a base incorporada já traz a região do IBGE de cada município.
+  Restam apenas identificadores internos legados e invisíveis (ids
+  de elementos e a chave de armazenamento da gestão no aparelho),
+  mantidos para não perder registros de gestão já salvos; eles não
+  aparecem na tela nem nos relatórios.
 - **Configuração por cliente demonstrável:** `config.js` concentra
   instituição, estado, rótulo e lista das regiões do cliente, cor
   principal e planos-hipótese. O botão **Configurar cliente** permite
@@ -30,8 +33,12 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
   região abre a mesma leitura da lista (que continua como alternativa),
   com intensidade de cor pelos votos da região na base de demonstração,
   legenda e realce da região selecionada.
-- **Busca por região do estado:** porta de entrada por uma das
-  **13 regiões intermediárias do IBGE** em Minas Gerais, com
+- **Busca e filtro por região do estado:** porta de entrada por uma das
+  **13 regiões intermediárias do IBGE** em Minas Gerais, com o mesmo
+  recorte no filtro do diretório de parlamentares (parlamentares com
+  voto nos municípios da região), na ficha do parlamentar, na lista
+  de municípios, no filtro e no resumo da gestão, na auditoria de
+  cobertura e nos CSVs exportados (coluna `Regiao_IBGE`), com
   parlamentares com voto na região (ordenáveis por votos,
   participação, municípios com voto ou nome), municípios da região
   e gestão registrada filtrada pela região. Atalhos de leitura por
@@ -65,7 +72,12 @@ documentação em `https://servicodados.ibge.gov.br/api/docs/localidades`),
 casado com os 853 municípios da base por nome normalizado, com 5
 variantes ortográficas casadas manualmente (detalhe em `regioes.js`).
 Contagens conferidas: as 13 regiões somam os 853 municípios e os votos
-regionais somam o total da base. Os contornos do mapa vêm da **malha
+regionais somam o total da base. Na base incorporada (`index.html`,
+`dataset.c`), o segundo campo de cada município é o índice da região
+intermediária, de 1 a 13, na ordem de `regioes.js`; é esse campo que
+alimenta todos os filtros da frente comercial. A importação CSV aceita
+a coluna opcional `Regiao_IBGE` (nome ou número de 1 a 13), conferida
+com o cadastro do município. Os contornos do mapa vêm da **malha
 oficial do IBGE (API de Malhas)**, qualidade mínima, consultada em
 30/12/2026, uma requisição por região intermediária
 (`https://servicodados.ibge.gov.br/api/v3/malhas/regioes-intermediarias/{codigo}?formato=application/vnd.geo+json&qualidade=minima`,
