@@ -1,0 +1,55 @@
+/* ============================================================
+   VÍNCULO PARLAMENTAR (nome provisório) — configuração do cliente
+   ------------------------------------------------------------
+   Este é o arquivo de configuração por cliente da demonstração.
+   Para implantar em outra instituição, edite os valores abaixo:
+   instituição, estado, rótulo e lista das regiões/comandos e a
+   cor principal. A tela "Configurar cliente" do painel também
+   permite testar essas trocas no navegador (ficam salvas só
+   neste aparelho e prevalecem sobre este arquivo).
+
+   ATENÇÃO — limite da demonstração: trocar instituição, estado
+   e regiões aqui muda a identidade e os rótulos exibidos, mas a
+   BASE DE DADOS continua sendo a de exemplo (Minas Gerais,
+   130 deputados, 853 municípios, 6 COBs do CBMMG). Carregar a
+   base de outro estado/instituição exige a carga de dados do
+   TSE e a homologação previstas para a versão comercial.
+   ============================================================ */
+window.PAINEL_CONFIG = {
+  produto: {
+    nome: 'Vínculo Parlamentar',
+    nomeProvisorio: true,
+    slogan: 'Relacionamento territorial e gestão parlamentar para assessorias e profissionais de relações institucionais',
+    versao: 'Demonstração comercial 1.0 · 30/12/2026'
+  },
+  cliente: {
+    instituicao: 'Instituição demonstrativa (exemplo: CBMMG)',
+    estado: 'Minas Gerais',
+    uf: 'MG',
+    regioesRotulo: 'Comandos Operacionais (COBs)',
+    regioes: [
+      '1º COB · Belo Horizonte',
+      '2º COB · Uberlândia',
+      '3º COB · Juiz de Fora',
+      '4º COB · Montes Claros',
+      '5º COB · Governador Valadares',
+      '6º COB · Poços de Caldas'
+    ],
+    corPrimaria: '#123a5f',
+    corSecundaria: '#0d2c49'
+  },
+  demonstracao: {
+    ativa: true,
+    baseExemplo: 'Minas Gerais — 130 deputados, 853 municípios e 6 COBs (exemplo CBMMG)',
+    avisos: [
+      'Votação de demonstração, não homologada com o TSE: não usar como fonte oficial.',
+      'Gestão vazia ou com registros de exemplo neste aparelho, sem login e sem banco compartilhado.',
+      'Não cadastre informação sigilosa nesta demonstração.'
+    ]
+  },
+  planosHipotese: [
+    { nome: 'Profissional', publico: 'Consultor, autônomo ou associação pequena', precoAno: 9600 },
+    { nome: 'Institucional Essencial', publico: 'Assessoria de corporação ou órgão, 1 estado', precoAno: 24000 },
+    { nome: 'Institucional Completo', publico: 'Gestão completa, relatórios e suporte prioritário', precoAno: 48000 }
+  ]
+};
