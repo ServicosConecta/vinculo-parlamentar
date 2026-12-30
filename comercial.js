@@ -61,25 +61,36 @@
   const avisosHtml = () => '<div class="vp-warn"><strong>Demonstração.</strong> ' +
     (cfg.demonstracao.avisos || []).map(esc).join(' ') + '</div>';
 
+  function goRegion() {
+    const sec = document.getElementById('vp-regiao');
+    if (!sec) return;
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const sel = sec.querySelector('#vp-region-select');
+    if (sel) setTimeout(() => sel.focus({ preventScroll: true }), 450);
+  }
+  function enterDemo() {
+    try { sessionStorage.setItem(SS_KEY, '1'); } catch (e) {}
+    closeOverlay();
+  }
+
   function openSplash() {
     const ov = overlay(
       '<div class="vp-logo"><span class="vp-mark">' + mark + '</span><span><b>' + esc(cfg.produto.nome) + '</b>' +
       '<small>Nome provisório do produto · ' + esc(cfg.produto.versao || '') + '</small></span></div>' +
-      '<p class="vp-kicker" style="margin-top:20px">Para assessorias militares, instituições e profissionais de relações institucionais</p>' +
+      '<p class="vp-kicker" style="margin-top:20px">Assessorias · instituições · prefeituras · parlamentares · associações</p>' +
       '<h1>Quem tem voto no seu território, o que já foi pedido e o que foi entregue — num lugar só.</h1>' +
-      '<p>' + esc(cfg.produto.slogan || '') + '. Leitura territorial da votação por região/comando, ficha do parlamentar e gestão de relacionamentos, demandas, projetos, emendas e entregas, com relatório pronto para a chefia.</p>' +
-      '<span class="vp-badge">Base de exemplo: ' + esc(cfg.demonstracao.baseExemplo || '') + '</span>' +
-      '<span class="vp-badge">Busca por região do estado (IBGE)</span>' +
-      '<span class="vp-badge">Configurável por instituição e estado</span>' +
-      '<span class="vp-badge">Funciona no celular e no computador</span>' +
+      '<p>Comece pela <strong>região do estado</strong>: veja os parlamentares com voto nela, os municípios e a gestão registrada. ' +
+      'A mesma base atende a assessoria que acompanha o comando, a prefeitura que procura quem tem vínculo com a cidade, ' +
+      'o parlamentar que quer saber onde está forte e a associação que monta a pauta da região.</p>' +
+      '<span class="vp-badge">130 deputados · 853 municípios</span>' +
+      '<span class="vp-badge">13 regiões do IBGE em MG</span>' +
+      '<span class="vp-badge">Relatório para a chefia</span>' +
+      '<span class="vp-badge">Celular e computador</span>' +
       avisosHtml() +
-      '<div class="vp-cta"><button type="button" id="vp-enter">Entrar na demonstração</button>' +
-      '<button type="button" class="vp-ghost" id="vp-plans">Ver apresentação e planos</button></div>',
+      '<div class="vp-cta"><button type="button" id="vp-enter">Buscar por região</button>' +
+      '<button type="button" class="vp-ghost" id="vp-plans">Apresentação e planos</button></div>',
       'Abertura do produto');
-    ov.querySelector('#vp-enter').addEventListener('click', () => {
-      try { sessionStorage.setItem(SS_KEY, '1'); } catch (e) {}
-      closeOverlay();
-    });
+    ov.querySelector('#vp-enter').addEventListener('click', () => { enterDemo(); goRegion(); });
     ov.querySelector('#vp-plans').addEventListener('click', openCommercial);
   }
 
@@ -91,8 +102,15 @@
       '<button type="button" class="vp-close" id="vp-close" aria-label="Fechar">×</button>' +
       '<div class="vp-logo"><span class="vp-mark">' + mark + '</span><span><b>' + esc(cfg.produto.nome) + '</b>' +
       '<small>Nome provisório · apresentação comercial curta</small></span></div>' +
+      '<p class="vp-kicker" style="margin-top:18px">Apresentação comercial</p>' +
+      '<h1 style="font-size:24px">Relacionamento territorial sem depender da memória de quem está na função.</h1>' +
       '<h2>A dor que resolve</h2>' +
       '<p>A assessoria precisa saber quais parlamentares têm votação relevante em cada região/comando, o que já foi pedido a cada um, o que foi prometido, o que virou emenda e o que foi entregue. Hoje isso vive em planilhas, mensagens e memória de quem está na função — quando a equipe gira, a memória vai embora.</p>' +
+      '<h2>Leituras por público, sobre a mesma base</h2><ul>' +
+      '<li><strong>Assessoria/instituição:</strong> parlamentares por região e comando, demandas e entregas com histórico.</li>' +
+      '<li><strong>Prefeitura:</strong> quem tem voto e vínculo potencial com o município.</li>' +
+      '<li><strong>Parlamentar:</strong> onde está forte na região e quais municípios sustentam a votação.</li>' +
+      '<li><strong>Associação/consultoria:</strong> pauta a partir dos parlamentares da região dos associados ou clientes.</li></ul>' +
       '<h2>O que a ferramenta entrega</h2><ul>' +
       '<li><strong>Busca por região do estado:</strong> escolha a região intermediária do IBGE e veja parlamentares com voto, municípios e gestão — leitura para prefeitura, parlamentar, associação e assessoria sobre a mesma base.</li>' +
       '<li><strong>Relacionamento territorial:</strong> votação de deputados estaduais e federais por município e por região/comando da instituição.</li>' +
@@ -211,6 +229,116 @@
     });
   }
 
+
+  /* Âncora de inserção: o painel não usa <main>; a home começa em
+     .dashboard-grid. Sem esta âncora, toolbar e busca por região
+     não eram inseridas na página. */
+  function anchorEl() {
+    return document.querySelector('main') ||
+      document.querySelector('.dashboard-grid') ||
+      document.querySelector('section.view');
+  }
+  function insertBeforeAnchor(el) {
+    const a = anchorEl();
+    if (a && a.parentNode) a.parentNode.insertBefore(el, a);
+    else document.body.appendChild(el);
+  }
+  function section(id, inner) {
+    const sec = document.createElement('section');
+    sec.className = 'vp-section';
+    sec.id = id;
+    sec.innerHTML = '<div class="vp-section-card">' + inner + '</div>';
+    insertBeforeAnchor(sec);
+    return sec;
+  }
+
+  function heroSection() {
+    const sec = document.createElement('section');
+    sec.className = 'vp-hero';
+    sec.setAttribute('aria-label', 'Apresentação do produto');
+    sec.innerHTML =
+      '<div class="vp-hero-card">' +
+      '<p class="vp-kicker">Assessorias · instituições · prefeituras · parlamentares · associações</p>' +
+      '<h1>Quem tem voto no seu território, o que já foi pedido e o que foi entregue.</h1>' +
+      '<p class="vp-lead">O ' + esc(cfg.produto.nome) + ' (nome provisório) organiza o relacionamento parlamentar por região: ' +
+      'votação, municípios, demandas, emendas e entregas num lugar só, com relatório pronto para a chefia — sem depender de planilha nem da memória de quem está na função.</p>' +
+      '<div class="vp-hero-stats">' +
+      '<div><b>13</b><span>regiões do IBGE em MG</span></div>' +
+      '<div><b>130</b><span>deputados na base</span></div>' +
+      '<div><b>853</b><span>municípios</span></div>' +
+      '<div><b>6</b><span>COBs do exemplo</span></div></div>' +
+      '<div class="vp-cta"><button type="button" id="vp-hero-region">Buscar por região</button>' +
+      '<button type="button" class="vp-ghost" id="vp-hero-plans">Apresentação e planos</button></div>' +
+      '<p class="vp-hero-note">Demonstração com base de exemplo de Minas Gerais. Votação não homologada com o TSE; gestão só neste aparelho, sem login. Não cadastre informação sigilosa.</p>' +
+      '</div>';
+    insertBeforeAnchor(sec);
+    sec.querySelector('#vp-hero-region').addEventListener('click', goRegion);
+    sec.querySelector('#vp-hero-plans').addEventListener('click', openCommercial);
+  }
+
+  function audienceSection() {
+    const cards = [
+      ['assessoria', 'Assessoria e instituição', 'Parlamentares por região e comando, com demandas, emendas e entregas registradas e relatório para o comando.'],
+      ['prefeitura', 'Prefeitura', 'Quem tem voto e vínculo potencial com o município, para começar a conversa com histórico.'],
+      ['parlamentar', 'Parlamentar e gabinete', 'Onde a votação está forte na região e quais municípios sustentam o mandato.'],
+      ['associacao', 'Associação e consultoria', 'Pauta montada a partir dos parlamentares da região dos associados ou dos clientes.']
+    ];
+    const sec = section('vp-publicos',
+      '<p class="vp-kicker">Leituras por público</p>' +
+      '<h2>A mesma base, pela dor de cada público</h2>' +
+      '<p class="vp-sub">Escolha uma leitura: ela ajusta a busca por região acima. Voto registrado indica vínculo potencial; não comprova relação institucional nem emenda destinada.</p>' +
+      '<div class="vp-aud-grid">' + cards.map((c) =>
+        '<button type="button" class="vp-aud-card" data-aud-card="' + c[0] + '"><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + '</span><em>Ver esta leitura ›</em></button>').join('') + '</div>');
+    sec.querySelectorAll('[data-aud-card]').forEach((btn) => btn.addEventListener('click', () => {
+      const target = document.querySelector('#vp-regiao [data-aud="' + btn.getAttribute('data-aud-card') + '"]');
+      if (target) target.click();
+      goRegion();
+    }));
+  }
+
+  function featuresSection() {
+    const feats = [
+      ['Busca por região do estado', 'As 13 regiões intermediárias do IBGE em MG: parlamentares com voto, municípios e gestão da região.'],
+      ['Ficha do parlamentar', 'Distribuição regional dos votos, municípios fortes, partido, esfera e situação eleitoral.'],
+      ['Gestão com histórico', 'Relacionamentos, demandas, projetos, emendas e entregas registrados pela equipe.'],
+      ['Emendas acompanhadas', 'Indicação, empenho, pagamento e entrega como etapas separadas, sem confundir promessa com entrega.'],
+      ['Relatório para a chefia', 'Resumo exportável para comando, diretoria, prefeito ou cliente, em PDF ou arquivo.'],
+      ['Configurável por cliente', 'Instituição, estado, regiões/comandos e identidade próprios; uso no celular como aplicativo.']
+    ];
+    section('vp-funcionalidades',
+      '<p class="vp-kicker">Funcionalidades</p>' +
+      '<h2>O que a ferramenta entrega</h2>' +
+      '<p class="vp-sub">Na demonstração, a gestão fica só neste aparelho e a base é o exemplo de Minas Gerais. Login, banco compartilhado e base homologada entram na versão comercial.</p>' +
+      '<div class="vp-feat-grid">' + feats.map((f) =>
+        '<div class="vp-feat"><h3>' + esc(f[0]) + '</h3><p>' + esc(f[1]) + '</p></div>').join('') + '</div>');
+  }
+
+  function plansSection() {
+    const planos = cfg.planosHipotese.map((p, i) =>
+      '<div class="vp-plan' + (i === 1 ? ' vp-plan-main' : '') + '"><h3>' + esc(p.nome) + '</h3><p>' + esc(p.publico) + '</p>' +
+      '<p class="vp-price">' + money(p.precoAno) + ' <small>hipótese a testar</small></p></div>').join('');
+    const sec = section('vp-planos',
+      '<p class="vp-kicker">Apresentação e planos</p>' +
+      '<h2>Licença anual, por instituição ou profissional</h2>' +
+      '<p class="vp-sub">Valores-hipótese para validar com interlocutores reais, com implantação configurada, treinamento e suporte previstos na versão comercial. Nada é cobrado nesta demonstração.</p>' +
+      '<div class="vp-plan-grid">' + planos + '</div>' +
+      avisosHtml() +
+      '<div class="vp-cta"><button type="button" id="vp-plans-pilot">Quero participar do piloto</button>' +
+      '<a class="vp-ghost" href="apresentacao.html">Abrir apresentação completa</a></div>' +
+      '<p class="vp-hint" id="vp-plans-note" style="display:none;margin-top:12px">No piloto, a instituição ou profissional entra com participantes nomeados, usa a ferramenta por algumas semanas e avalia utilidade e disposição a pagar. Contato comercial a definir pelo responsável do produto.</p>');
+    sec.querySelector('#vp-plans-pilot').addEventListener('click', () => {
+      sec.querySelector('#vp-plans-note').style.display = 'block';
+    });
+  }
+
+  function panelDivider() {
+    const div = document.createElement('div');
+    div.className = 'vp-divider';
+    div.innerHTML = '<b>Painel completo da demonstração</b>' +
+      'Abaixo, a base de exemplo de Minas Gerais como ela é: votação por COB, diretório de parlamentares, municípios, gestão e dados. Votação não homologada com o TSE.';
+    insertBeforeAnchor(div);
+  }
+
   /* ---------- Busca por região do estado ---------- */
   const REG = window.PAINEL_REGIOES || null;
   let DS = null;
@@ -292,8 +420,7 @@
   }
 
   function regionPanel() {
-    const main = document.querySelector('main');
-    if (!main || !main.parentNode) return;
+    if (!anchorEl()) return;
     const sec = document.createElement('section');
     sec.className = 'vp-region';
     sec.id = 'vp-regiao';
@@ -301,7 +428,7 @@
     if (!regionData) {
       sec.innerHTML = '<p class="vp-kicker">Busca por região</p><h2>Região do estado</h2>' +
         '<p>Não foi possível carregar a divisão regional nesta visita. Recarregue a página; os demais módulos do painel continuam disponíveis abaixo.</p>';
-      main.parentNode.insertBefore(sec, main);
+      insertBeforeAnchor(sec);
       return;
     }
     const options = regionData.regions.map((r) =>
@@ -326,7 +453,7 @@
       '<div id="vp-region-extra"></div>' +
       '<div id="vp-region-results"><p class="vp-hint">Selecione uma região para ver parlamentares, municípios e gestão. ' +
       'Base de demonstração de Minas Gerais; votação não homologada com o TSE.</p></div>';
-    main.parentNode.insertBefore(sec, main);
+    insertBeforeAnchor(sec);
 
     let audience = 'assessoria';
     let shownPeople = 30;
@@ -481,20 +608,21 @@
       '<button type="button" id="vp-t-comercial">Apresentação e planos</button>' +
       '<button type="button" id="vp-t-config">Configurar cliente</button>' +
       '<button type="button" id="vp-t-report">Relatório para a chefia</button>';
-    const main = document.querySelector('main');
-    if (main && main.parentNode) main.parentNode.insertBefore(bar, main);
-    bar.querySelector('#vp-t-regiao').addEventListener('click', () => {
-      const sec = document.getElementById('vp-regiao');
-      if (sec) { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); const sel = sec.querySelector('#vp-region-select'); if (sel) sel.focus({ preventScroll: true }); }
-    });
+    insertBeforeAnchor(bar);
+    bar.querySelector('#vp-t-regiao').addEventListener('click', goRegion);
     bar.querySelector('#vp-t-comercial').addEventListener('click', openCommercial);
     bar.querySelector('#vp-t-config').addEventListener('click', openConfig);
     bar.querySelector('#vp-t-report').addEventListener('click', openReport);
   }
 
   applyIdentity();
+  heroSection();
   toolbar();
   regionPanel();
+  audienceSection();
+  featuresSection();
+  plansSection();
+  panelDivider();
   let entered = false;
   try { entered = sessionStorage.getItem(SS_KEY) === '1'; } catch (e) {}
   if (!entered && !location.hash) openSplash();

@@ -6,11 +6,12 @@ avaliação de produto de 30/12/2026: **assessorias militares/instituições**
 (núcleo) e **consultorias/profissionais de relações institucionais**
 (caminho mais rápido para os primeiros pagantes).
 
-**Não publicada.** O arquivo original de Patrick e a versão do piloto
+**Reformulada para apresentação (1.2), ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
 em `~/workspace/painel-cbmmg/` não foram alterados.
 
 ## O que esta versão tem
 
+- **Página apresentável por público:** abertura dizendo para quem é e qual dor resolve, busca por região como ação principal, leituras por público (assessoria, prefeitura, parlamentar, associação/consultoria), funcionalidades e planos com chamada para o piloto, antes do painel completo da demonstração.
 - **Identidade de produto neutra:** nome de trabalho provisório
   **Vínculo Parlamentar**, marca genérica (pin territorial), tela de
   abertura apresentando a ferramenta para assessorias e profissionais.
