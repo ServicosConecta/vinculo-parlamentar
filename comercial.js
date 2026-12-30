@@ -80,7 +80,7 @@
       '<p class="vp-kicker" style="margin-top:20px">Assessorias · instituições · prefeituras · parlamentares · associações</p>' +
       '<h1>Quem tem voto no seu território, o que já foi pedido e o que foi entregue — num lugar só.</h1>' +
       '<p>Comece pela <strong>região do estado</strong>: veja os parlamentares com voto nela, os municípios e a gestão registrada. ' +
-      'A mesma base atende a assessoria que acompanha o comando, a prefeitura que procura quem tem vínculo com a cidade, ' +
+      'A mesma base atende a assessoria que acompanha o território, a prefeitura que procura quem tem vínculo com a cidade, ' +
       'o parlamentar que quer saber onde está forte e a associação que monta a pauta da região.</p>' +
       '<span class="vp-badge">130 deputados · 853 municípios</span>' +
       '<span class="vp-badge">13 regiões do IBGE em MG</span>' +
@@ -105,19 +105,19 @@
       '<p class="vp-kicker" style="margin-top:18px">Apresentação comercial</p>' +
       '<h1 style="font-size:24px">Relacionamento territorial sem depender da memória de quem está na função.</h1>' +
       '<h2>A dor que resolve</h2>' +
-      '<p>A assessoria precisa saber quais parlamentares têm votação relevante em cada região/comando, o que já foi pedido a cada um, o que foi prometido, o que virou emenda e o que foi entregue. Hoje isso vive em planilhas, mensagens e memória de quem está na função — quando a equipe gira, a memória vai embora.</p>' +
+      '<p>A assessoria precisa saber quais parlamentares têm votação relevante em cada região do estado, o que já foi pedido a cada um, o que foi prometido, o que virou emenda e o que foi entregue. Hoje isso vive em planilhas, mensagens e memória de quem está na função — quando a equipe gira, a memória vai embora.</p>' +
       '<h2>Leituras por público, sobre a mesma base</h2><ul>' +
-      '<li><strong>Assessoria/instituição:</strong> parlamentares por região e comando, demandas e entregas com histórico.</li>' +
+      '<li><strong>Assessoria/instituição:</strong> parlamentares por região do estado, demandas e entregas com histórico.</li>' +
       '<li><strong>Prefeitura:</strong> quem tem voto e vínculo potencial com o município.</li>' +
       '<li><strong>Parlamentar:</strong> onde está forte na região e quais municípios sustentam a votação.</li>' +
       '<li><strong>Associação/consultoria:</strong> pauta a partir dos parlamentares da região dos associados ou clientes.</li></ul>' +
       '<h2>O que a ferramenta entrega</h2><ul>' +
       '<li><strong>Busca por região do estado:</strong> escolha a região intermediária do IBGE e veja parlamentares com voto, municípios e gestão — leitura para prefeitura, parlamentar, associação e assessoria sobre a mesma base.</li>' +
-      '<li><strong>Relacionamento territorial:</strong> votação de deputados estaduais e federais por município e por região/comando da instituição.</li>' +
+      '<li><strong>Relacionamento territorial:</strong> votação de deputados estaduais e federais por município e por região do estado.</li>' +
       '<li><strong>Ficha do parlamentar:</strong> distribuição regional dos votos, municípios fortes e histórico registrado.</li>' +
       '<li><strong>Gestão completa:</strong> relacionamentos, demandas, projetos, emendas (indicação → empenho → pagamento → entrega) e entregas, com histórico.</li>' +
       '<li><strong>Relatório para a chefia:</strong> resumo exportável para comando, diretoria ou cliente.</li>' +
-      '<li><strong>Configuração por cliente:</strong> instituição, estado, regiões/comandos e identidade próprios; uso no celular como aplicativo instalável.</li></ul>' +
+      '<li><strong>Configuração por cliente:</strong> instituição, estado, regiões do cliente e identidade próprios; uso no celular como aplicativo instalável.</li></ul>' +
       '<h2>Planos (hipóteses a testar na validação)</h2><div class="vp-grid">' + planos + '</div>' +
       '<p>Licença anual com implantação configurada, treinamento e suporte. Valores de referência de mercado: instituições já pagam de R$ 32 mil a R$ 75 mil/ano por monitoramento legislativo genérico; aqui o recorte é territorial e de gestão da assessoria.</p>' +
       avisosHtml() +
@@ -141,12 +141,12 @@
       '<button type="button" class="vp-close" id="vp-close" aria-label="Fechar">×</button>' +
       '<p class="vp-kicker">Configuração por cliente — demonstração</p>' +
       '<h1 style="font-size:23px">Como o painel fica com a identidade da sua instituição</h1>' +
-      '<p>Edite e aplique: nome da instituição, estado, rótulo e lista das regiões/comandos e cor principal mudam na hora e ficam salvos só neste aparelho. Na implantação real, esses valores vão para o arquivo <strong>config.js</strong> do cliente.</p>' +
+      '<p>Edite e aplique: nome da instituição, estado, rótulo e lista das regiões do cliente e cor principal mudam na hora e ficam salvos só neste aparelho. Na implantação real, esses valores vão para o arquivo <strong>config.js</strong> do cliente.</p>' +
       '<form class="vp-form" id="vp-form">' +
       '<label for="vp-inst">Instituição</label><input id="vp-inst" value="' + esc(c.instituicao) + '">' +
       '<label for="vp-estado">Estado</label><input id="vp-estado" value="' + esc(c.estado) + '">' +
       '<label for="vp-rotulo">Rótulo das regiões</label><input id="vp-rotulo" value="' + esc(c.regioesRotulo) + '">' +
-      '<label for="vp-regioes">Regiões/comandos (uma por linha)</label><textarea id="vp-regioes">' + esc((c.regioes || []).join('\n')) + '</textarea>' +
+      '<label for="vp-regioes">Regiões do cliente (uma por linha)</label><textarea id="vp-regioes">' + esc((c.regioes || []).join('\n')) + '</textarea>' +
       '<label for="vp-cor">Cor principal</label><input id="vp-cor" type="color" value="' + esc(c.corPrimaria || '#123a5f') + '">' +
       '<div class="vp-cta"><button type="submit">Aplicar configuração</button>' +
       '<button type="button" class="vp-ghost" id="vp-reset">Voltar ao exemplo</button></div></form>' +
@@ -266,7 +266,7 @@
       '<div><b>13</b><span>regiões do IBGE em MG</span></div>' +
       '<div><b>130</b><span>deputados na base</span></div>' +
       '<div><b>853</b><span>municípios</span></div>' +
-      '<div><b>6</b><span>COBs do exemplo</span></div></div>' +
+      '<div><b>MG</b><span>base de exemplo</span></div></div>' +
       '<div class="vp-cta"><button type="button" id="vp-hero-region">Buscar por região</button>' +
       '<button type="button" class="vp-ghost" id="vp-hero-plans">Apresentação e planos</button></div>' +
       '<p class="vp-hero-note">Demonstração com base de exemplo de Minas Gerais. Votação não homologada com o TSE; gestão só neste aparelho, sem login. Não cadastre informação sigilosa.</p>' +
@@ -278,7 +278,7 @@
 
   function audienceSection() {
     const cards = [
-      ['assessoria', 'Assessoria e instituição', 'Parlamentares por região e comando, com demandas, emendas e entregas registradas e relatório para o comando.'],
+      ['assessoria', 'Assessoria e instituição', 'Parlamentares por região do estado, com demandas, emendas e entregas registradas e relatório para a chefia.'],
       ['prefeitura', 'Prefeitura', 'Quem tem voto e vínculo potencial com o município, para começar a conversa com histórico.'],
       ['parlamentar', 'Parlamentar e gabinete', 'Onde a votação está forte na região e quais municípios sustentam o mandato.'],
       ['associacao', 'Associação e consultoria', 'Pauta montada a partir dos parlamentares da região dos associados ou dos clientes.']
@@ -302,8 +302,8 @@
       ['Ficha do parlamentar', 'Distribuição regional dos votos, municípios fortes, partido, esfera e situação eleitoral.'],
       ['Gestão com histórico', 'Relacionamentos, demandas, projetos, emendas e entregas registrados pela equipe.'],
       ['Emendas acompanhadas', 'Indicação, empenho, pagamento e entrega como etapas separadas, sem confundir promessa com entrega.'],
-      ['Relatório para a chefia', 'Resumo exportável para comando, diretoria, prefeito ou cliente, em PDF ou arquivo.'],
-      ['Configurável por cliente', 'Instituição, estado, regiões/comandos e identidade próprios; uso no celular como aplicativo.']
+      ['Relatório para a chefia', 'Resumo exportável para chefia, diretoria, prefeito ou cliente, em PDF ou arquivo.'],
+      ['Configurável por cliente', 'Instituição, estado, regiões do cliente e identidade próprios; uso no celular como aplicativo.']
     ];
     section('vp-funcionalidades',
       '<p class="vp-kicker">Funcionalidades</p>' +
@@ -335,7 +335,7 @@
     const div = document.createElement('div');
     div.className = 'vp-divider';
     div.innerHTML = '<b>Painel completo da demonstração</b>' +
-      'Abaixo, a base de exemplo de Minas Gerais como ela é: votação por COB, diretório de parlamentares, municípios, gestão e dados. Votação não homologada com o TSE.';
+      'Abaixo, a base de exemplo de Minas Gerais como ela é: votação por região, diretório de parlamentares, municípios, gestão e dados. Votação não homologada com o TSE.';
     insertBeforeAnchor(div);
   }
 
@@ -391,7 +391,7 @@
     },
     assessoria: {
       label: 'Assessoria',
-      hint: 'Leitura da assessoria: relacionamento territorial pela região do estado, complementar à área do comando (COB) já presente no painel.'
+      hint: 'Leitura da assessoria: relacionamento territorial pela região do estado, com demandas, emendas e entregas registradas.'
     }
   };
 
@@ -438,7 +438,7 @@
       '<h2>Comece pela região do estado</h2>' +
       '<p>Escolha uma das <strong>13 regiões intermediárias do IBGE</strong> e veja os parlamentares com voto nela, ' +
       'os municípios e a gestão registrada. A mesma leitura serve para prefeitura, parlamentar, associação e assessoria. ' +
-      'A área dos 6 COBs continua no painel abaixo, como divisão da instituição de exemplo.</p>' +
+      'A divisão principal é a região do IBGE, igual para prefeitura, parlamentar, associação e assessoria.</p>' +
       '<div class="vp-map" id="vp-map"></div>' +
       '<div class="vp-aud" role="group" aria-label="Leitura por público">' +
       Object.keys(AUDIENCES).map((k) =>
@@ -638,7 +638,7 @@
         (rows.length > shownPeople ? '<button type="button" class="vp-more" id="vp-more-people">Mostrar mais parlamentares (' + fmt(rows.length - shownPeople) + ' restantes)</button>' : '') +
         '<h3>Municípios da região</h3>' +
         '<ol class="vp-rank">' + cities.slice(0, shownCities).map((ci) =>
-          '<li><span>' + esc(titleCity(DS.c[ci][0])) + ' <small>' + esc(DS.c[ci][1]) + 'º COB (exemplo)</small></span><b>' +
+          '<li><span>' + esc(titleCity(DS.c[ci][0])) + ' <small>' + 'região do IBGE</small></span><b>' +
           fmt(region.cityVotes.get(ci) || 0) + ' votos</b></li>').join('') + '</ol>' +
         (cities.length > shownCities ? '<button type="button" class="vp-more" id="vp-more-cities">Mostrar mais municípios (' + fmt(cities.length - shownCities) + ' restantes)</button>' : '') +
         '<h3>Gestão registrada nesta região</h3>' +
@@ -686,6 +686,115 @@
     bar.querySelector('#vp-t-report').addEventListener('click', openReport);
   }
 
+
+  /* ---------- Frente comercial sem vinculação institucional ----------
+     A divisão principal é a região intermediária do IBGE. A divisão
+     interna por comandos da instituição de origem da base continua
+     existindo por dentro apenas como exemplo de região configurável
+     do cliente (ver config.js), sem aparecer como padrão para
+     prefeitura, parlamentar ou associação. */
+  const RELABEL = [
+    [/Votação por Comando Operacional/g, 'Votação por região do cliente (exemplo configurável)'],
+    [/Regiões dos COBs/g, 'Regiões do cliente (exemplo configurável)'],
+    [/Mapa territorial do CBMMG/g, 'Mapa territorial do exemplo'],
+    [/REGIONALIZAÇÃO CBMMG/g, 'REGIÃO DO CLIENTE · EXEMPLO'],
+    [/equipe CBMMG/g, 'equipe do cliente'],
+    [/área territorial do CBMMG/g, 'área territorial configurável do cliente'],
+    [/Mapa: CBMMG/g, 'Mapa do exemplo'],
+    [/elaborado pelo CBMMG/g, 'do exemplo configurável'],
+    [/distribuição territorial dos seis COBs/g, 'distribuição territorial do exemplo'],
+    [/Comando Operacional/g, 'região do cliente'],
+    [/seis COBs/g, 'regiões do exemplo'],
+    [/Todos os COBs/g, 'Todas as regiões do exemplo'],
+    [/COBs com registros/g, 'Regiões com registros'],
+    [/Distribuição por COB/g, 'Distribuição por região do exemplo'],
+    [/Auditoria da cobertura por COB/g, 'Auditoria da cobertura por região do exemplo'],
+    [/Municípios\/COB/g, 'Municípios/região'],
+    [/Municípios do COB/g, 'Municípios da região'],
+    [/município do COB/g, 'município da região'],
+    [/neste COB/g, 'nesta região'],
+    [/do COB/g, 'da região'],
+    [/ao COB/g, 'à região'],
+    [/COB responsável/g, 'região do exemplo'],
+    [/COB com votos/g, 'Região do exemplo com votos'],
+    [/COB divergente/g, 'Região divergente'],
+    [/município\/COB/g, 'município/região'],
+    [/(\d)º COB/g, 'Região $1 do exemplo'],
+    [/COBs/g, 'regiões do exemplo'],
+    [/COB/g, 'região do exemplo'],
+    [/CBMMG/g, 'instituição de exemplo']
+  ];
+  const relabelText = (s) => RELABEL.reduce((acc, [re, to]) => acc.replace(re, to), s);
+  let relabeling = false;
+  function relabelFront(root) {
+    if (relabeling || !root) return;
+    relabeling = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: (n) => {
+          const tag = n.parentNode && n.parentNode.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
+          return /COB|CBMMG|Comando Operacional/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((n) => { n.nodeValue = relabelText(n.nodeValue); });
+      root.querySelectorAll('[aria-label],[title],[placeholder]').forEach((el) => {
+        ['aria-label', 'title', 'placeholder'].forEach((attr) => {
+          const v = el.getAttribute(attr);
+          if (v && /COB|CBMMG/.test(v)) el.setAttribute(attr, relabelText(v));
+        });
+      });
+      const brasao = root.querySelector('img[alt*="Brasão"]');
+      if (brasao) brasao.style.display = 'none';
+    } finally { relabeling = false; }
+  }
+  function neutralizeFront() {
+    // Seção de comandos da home sai da frente: a porta é o mapa por região.
+    const grid = document.getElementById('homeCobGrid');
+    if (grid) {
+      const panel = grid.closest('.panel') || grid.parentElement;
+      if (panel) panel.style.display = 'none';
+    }
+    relabelFront(document.body);
+    // Conteúdo dinâmico do painel (fichas, listas, gestão) também é relido.
+    let timer = null;
+    new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => relabelFront(document.body), 120);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  function bottomNavRegions() {
+    const btn = document.querySelector('.navbtn[data-page="cobs"]');
+    if (!btn) return;
+    btn.removeAttribute('data-page');
+    btn.setAttribute('aria-label', 'Regiões — mapa de Minas por região');
+    btn.innerHTML = '<b aria-hidden="true">🗺️</b>Regiões';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const home = document.querySelector('.navbtn[data-page="search"]');
+      const sec = document.getElementById('vp-regiao');
+      if (home && (!sec || sec.offsetParent === null)) home.click();
+      document.querySelectorAll('.navbtn').forEach((b) => b.classList.toggle('on', b === btn));
+      setTimeout(goRegion, 80);
+    }, true);
+    const sec = document.getElementById('vp-regiao');
+    if (sec && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            document.querySelectorAll('.navbtn').forEach((b) => b.classList.toggle('on', b === btn));
+          } else if (btn.classList.contains('on')) {
+            btn.classList.remove('on');
+            const home = document.querySelector('.navbtn[data-page="search"]');
+            if (home) home.classList.add('on');
+          }
+        });
+      }, { rootMargin: '-30% 0px -55% 0px' }).observe(sec);
+    }
+  }
+
   applyIdentity();
   heroSection();
   toolbar();
@@ -694,6 +803,8 @@
   featuresSection();
   plansSection();
   panelDivider();
+  neutralizeFront();
+  bottomNavRegions();
   let entered = false;
   try { entered = sessionStorage.getItem(SS_KEY) === '1'; } catch (e) {}
   if (!entered && !location.hash) openSplash();

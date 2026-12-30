@@ -6,7 +6,7 @@ avaliação de produto de 30/12/2026: **assessorias militares/instituições**
 (núcleo) e **consultorias/profissionais de relações institucionais**
 (caminho mais rápido para os primeiros pagantes).
 
-**Reformulada para apresentação (1.2) e com mapa de Minas por região (1.3), ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
+**Reformulada para apresentação (1.2), com mapa de Minas por região (1.3) e sem vinculação institucional na frente (1.4): a divisão principal é a região intermediária do IBGE, e a barra inferior traz “Regiões”, que leva direto ao mapa. Ainda não publicada nesta etapa.** O arquivo original de Patrick e a versão do piloto
 em `~/workspace/painel-cbmmg/` não foram alterados.
 
 ## O que esta versão tem
@@ -15,10 +15,14 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
 - **Identidade de produto neutra:** nome de trabalho provisório
   **Vínculo Parlamentar**, marca genérica (pin territorial), tela de
   abertura apresentando a ferramenta para assessorias e profissionais.
-  Nenhum brasão oficial é usado como marca do produto; o CBMMG aparece
-  apenas como instituição da base de exemplo.
+  Nenhum brasão oficial é usado como marca do produto e nenhuma
+  instituição aparece como padrão na frente: prefeitura, parlamentar
+  e associação veem a região do IBGE como divisão principal. A divisão
+  interna por comandos da instituição de origem da base continua apenas
+  como exemplo de região configurável do cliente, discreta na
+  configuração (`config.js`).
 - **Configuração por cliente demonstrável:** `config.js` concentra
-  instituição, estado, rótulo e lista das regiões/comandos, cor
+  instituição, estado, rótulo e lista das regiões do cliente, cor
   principal e planos-hipótese. O botão **Configurar cliente** permite
   testar a troca de identidade no navegador (salva só neste aparelho).
 - **Mapa de Minas por região:** mapa clicável das 13 regiões
@@ -34,8 +38,8 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
   público sobre a mesma base: **prefeitura** (município → parlamentares
   com vínculo pelo voto), **parlamentar** (posição e municípios fortes
   na região), **associação** (parlamentares da região dos associados) e
-  **assessoria** (território, complementar à área do comando).
-- **Visão do público:** relacionamento territorial por região/comando,
+  **assessoria** (território pela região do estado).
+- **Visão do público:** relacionamento territorial por região do estado,
   ficha do parlamentar, gestão de relacionamentos, demandas, projetos,
   emendas e entregas, e **Relatório para a chefia** exportável
   (imprimir/salvar em PDF ou baixar em HTML).
@@ -69,15 +73,14 @@ códigos 3101 a 3113; documentação em
 `https://servicodados.ibge.gov.br/api/docs/malhas`), convertidos para
 caminhos SVG leves em `mapa-mg.js` (projeção equirretangular com
 correção de latitude e simplificação leve adicional). Contorno de
-referência territorial, não é carta oficial. A área dos 6 COBs continua no painel
-como divisão da instituição de exemplo; região intermediária é a
+referência territorial, não é carta oficial. A região intermediária é a
 divisão do estado, defensável para qualquer público. Em outro estado,
 o agrupamento deve ser recarregado da mesma API na implantação.
 
 ## O que é demonstração (limites)
 
 - **Base de exemplo de Minas Gerais:** 130 deputados, 853 municípios e
-  6 COBs do CBMMG. Trocar instituição/estado/regiões na configuração
+  13 regiões intermediárias do IBGE. Trocar instituição/estado/regiões na configuração
   muda identidade e rótulos, **não** a base de dados.
 - **Votação não homologada com o TSE:** não usar como fonte oficial nem
   em apresentação externa como número definitivo.
