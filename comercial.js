@@ -69,6 +69,7 @@
       '<h1>Quem tem voto no seu território, o que já foi pedido e o que foi entregue — num lugar só.</h1>' +
       '<p>' + esc(cfg.produto.slogan || '') + '. Leitura territorial da votação por região/comando, ficha do parlamentar e gestão de relacionamentos, demandas, projetos, emendas e entregas, com relatório pronto para a chefia.</p>' +
       '<span class="vp-badge">Base de exemplo: ' + esc(cfg.demonstracao.baseExemplo || '') + '</span>' +
+      '<span class="vp-badge">Busca por região do estado (IBGE)</span>' +
       '<span class="vp-badge">Configurável por instituição e estado</span>' +
       '<span class="vp-badge">Funciona no celular e no computador</span>' +
       avisosHtml() +
@@ -93,6 +94,7 @@
       '<h2>A dor que resolve</h2>' +
       '<p>A assessoria precisa saber quais parlamentares têm votação relevante em cada região/comando, o que já foi pedido a cada um, o que foi prometido, o que virou emenda e o que foi entregue. Hoje isso vive em planilhas, mensagens e memória de quem está na função — quando a equipe gira, a memória vai embora.</p>' +
       '<h2>O que a ferramenta entrega</h2><ul>' +
+      '<li><strong>Busca por região do estado:</strong> escolha a região intermediária do IBGE e veja parlamentares com voto, municípios e gestão — leitura para prefeitura, parlamentar, associação e assessoria sobre a mesma base.</li>' +
       '<li><strong>Relacionamento territorial:</strong> votação de deputados estaduais e federais por município e por região/comando da instituição.</li>' +
       '<li><strong>Ficha do parlamentar:</strong> distribuição regional dos votos, municípios fortes e histórico registrado.</li>' +
       '<li><strong>Gestão completa:</strong> relacionamentos, demandas, projetos, emendas (indicação → empenho → pagamento → entrega) e entregas, com histórico.</li>' +
@@ -209,16 +211,282 @@
     });
   }
 
+  /* ---------- Busca por região do estado ---------- */
+  const REG = window.PAINEL_REGIOES || null;
+  let DS = null;
+  try { DS = JSON.parse(document.getElementById('dataset').textContent); } catch (e) { DS = null; }
+  const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
+  const pct = (a, b) => b ? (100 * a / b).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '—';
+  const titleCity = (s) => String(s || '').toLowerCase().replace(/(^|\s)([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(De|Do|Da|Dos|Das|E)\b/g, (m) => m.toLowerCase());
+  const normTxt = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+
+  // Agregados por região intermediária (IBGE), calculados da base incorporada.
+  const regionData = (() => {
+    if (!REG || !DS || !Array.isArray(DS.c) || !Array.isArray(DS.p) || !Array.isArray(DS.v)) return null;
+    const codes = String(REG.municipioRegiao || '');
+    if (codes.length !== DS.c.length) return null;
+    const cityRegion = DS.c.map((c, i) => codes.charCodeAt(i) - 97);
+    const regions = REG.regioes.map((r, ri) => ({
+      id: r.id, nome: r.nome, idx: ri,
+      cities: [], cityVotes: new Map(), personVotes: new Map(), personCities: new Map(),
+      total: 0, totalEsfera: { Estadual: 0, Federal: 0 }
+    }));
+    DS.c.forEach((c, ci) => { regions[cityRegion[ci]].cities.push(ci); });
+    DS.v.forEach((v) => {
+      const ri = cityRegion[v[1]];
+      if (ri == null || !regions[ri]) return;
+      const r = regions[ri];
+      r.total += v[2];
+      const esfera = DS.p[v[0]] && DS.p[v[0]][2];
+      if (r.totalEsfera[esfera] != null) r.totalEsfera[esfera] += v[2];
+      r.cityVotes.set(v[1], (r.cityVotes.get(v[1]) || 0) + v[2]);
+      r.personVotes.set(v[0], (r.personVotes.get(v[0]) || 0) + v[2]);
+      if (!r.personCities.has(v[0])) r.personCities.set(v[0], new Set());
+      r.personCities.get(v[0]).add(v[1]);
+    });
+    return { cityRegion, regions, totalVotes: DS.v.reduce((a, v) => a + v[2], 0) };
+  })();
+
+  const AUDIENCES = {
+    prefeitura: {
+      label: 'Prefeitura',
+      hint: 'Leitura da prefeitura: escolha a região e depois o município para ver quais parlamentares têm voto e vínculo potencial com a cidade — quem abordar e com que histórico começar a conversa.'
+    },
+    parlamentar: {
+      label: 'Parlamentar',
+      hint: 'Leitura do parlamentar/gabinete: escolha a região e o parlamentar para ver onde está forte, sua posição na região e os municípios que sustentam a votação.'
+    },
+    associacao: {
+      label: 'Associação',
+      hint: 'Leitura da associação: os parlamentares com votação na região dos associados são a pauta prioritária — ordene por votos na região e monte a agenda a partir deles.'
+    },
+    assessoria: {
+      label: 'Assessoria',
+      hint: 'Leitura da assessoria: relacionamento territorial pela região do estado, complementar à área do comando (COB) já presente no painel.'
+    }
+  };
+
+  function gestaoNaRegiao(region) {
+    const types = ['relacionamentos', 'demandas', 'projetos', 'emendas', 'entregas'];
+    const counts = {}; types.forEach((t) => { counts[t] = 0; });
+    if (!regionData) return counts;
+    const cityIdxByName = new Map(DS.c.map((c, i) => [normTxt(c[0]), i]));
+    const inRegion = (name) => {
+      const ci = cityIdxByName.get(normTxt(name));
+      return ci != null && regionData.cityRegion[ci] === region.idx;
+    };
+    try {
+      Object.keys(localStorage).filter((k) => k.indexOf('CBMMG_GESTAO_') === 0).forEach((k) => {
+        const data = JSON.parse(localStorage.getItem(k) || '{}');
+        const rec = (data && data.records) || {};
+        const projectCity = new Map((rec.projetos || []).map((p) => [p.id, p.municipio]));
+        types.forEach((t) => {
+          const arr = Array.isArray(rec[t]) ? rec[t] : [];
+          const n = arr.filter((x) => inRegion(x.municipio || projectCity.get(x.projetoId) || '')).length;
+          counts[t] = Math.max(counts[t], n);
+        });
+      });
+    } catch (e) { /* sem gestão acessível: contagens zeradas e marcadas na tela */ }
+    return counts;
+  }
+
+  function regionPanel() {
+    const main = document.querySelector('main');
+    if (!main || !main.parentNode) return;
+    const sec = document.createElement('section');
+    sec.className = 'vp-region';
+    sec.id = 'vp-regiao';
+    sec.setAttribute('aria-label', 'Busca por região do estado');
+    if (!regionData) {
+      sec.innerHTML = '<p class="vp-kicker">Busca por região</p><h2>Região do estado</h2>' +
+        '<p>Não foi possível carregar a divisão regional nesta visita. Recarregue a página; os demais módulos do painel continuam disponíveis abaixo.</p>';
+      main.parentNode.insertBefore(sec, main);
+      return;
+    }
+    const options = regionData.regions.map((r) =>
+      '<option value="' + r.idx + '">' + esc(r.nome) + ' — ' + fmt(r.cities.length) + ' municípios</option>').join('');
+    sec.innerHTML =
+      '<p class="vp-kicker">Busca por região · Minas Gerais</p>' +
+      '<h2>Comece pela região do estado</h2>' +
+      '<p>Escolha uma das <strong>13 regiões intermediárias do IBGE</strong> e veja os parlamentares com voto nela, ' +
+      'os municípios e a gestão registrada. A mesma leitura serve para prefeitura, parlamentar, associação e assessoria. ' +
+      'A área dos 6 COBs continua no painel abaixo, como divisão da instituição de exemplo.</p>' +
+      '<div class="vp-aud" role="group" aria-label="Leitura por público">' +
+      Object.keys(AUDIENCES).map((k) =>
+        '<button type="button" data-aud="' + k + '"' + (k === 'assessoria' ? ' class="vp-on" aria-pressed="true"' : ' aria-pressed="false"') + '>' +
+        esc(AUDIENCES[k].label) + '</button>').join('') + '</div>' +
+      '<p class="vp-hint" id="vp-aud-hint">' + esc(AUDIENCES.assessoria.hint) + '</p>' +
+      '<div class="vp-region-controls">' +
+      '<label>Região intermediária (IBGE)<select id="vp-region-select"><option value="">Selecione a região…</option>' + options + '</select></label>' +
+      '<label>Esfera<select id="vp-region-esfera"><option value="">Estaduais e federais</option><option>Estadual</option><option>Federal</option></select></label>' +
+      '<label>Ordenar parlamentares<select id="vp-region-order">' +
+      '<option value="votos">Mais votos na região</option><option value="participacao">Maior participação na região</option>' +
+      '<option value="municipios">Mais municípios com voto</option><option value="nome">Nome</option></select></label></div>' +
+      '<div id="vp-region-extra"></div>' +
+      '<div id="vp-region-results"><p class="vp-hint">Selecione uma região para ver parlamentares, municípios e gestão. ' +
+      'Base de demonstração de Minas Gerais; votação não homologada com o TSE.</p></div>';
+    main.parentNode.insertBefore(sec, main);
+
+    let audience = 'assessoria';
+    let shownPeople = 30;
+    let shownCities = 30;
+    const $ = (id) => sec.querySelector('#' + id);
+
+    function personRows(region) {
+      const esfera = $('vp-region-esfera').value;
+      const order = $('vp-region-order').value;
+      let rows = Array.from(region.personVotes.entries()).map(([pi, votes]) => {
+        const p = DS.p[pi];
+        return {
+          pi, nome: p[1], esfera: p[2], partido: p[3], situacao: p[4], votes,
+          cities: region.personCities.get(pi) ? region.personCities.get(pi).size : 0,
+          share: region.totalEsfera[p[2]] ? votes / region.totalEsfera[p[2]] : 0
+        };
+      });
+      if (esfera) rows = rows.filter((r) => r.esfera === esfera);
+      const by = {
+        votos: (a, b) => b.votes - a.votes,
+        participacao: (a, b) => b.share - a.share,
+        municipios: (a, b) => b.cities - a.cities || b.votes - a.votes,
+        nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR')
+      };
+      return rows.sort(by[order] || by.votos);
+    }
+
+    function extraHtml(region) {
+      if (audience === 'prefeitura') {
+        const cities = region.cities.slice().sort((a, b) => DS.c[a][0].localeCompare(DS.c[b][0], 'pt-BR'));
+        return '<div class="vp-region-controls"><label>Município da região<select id="vp-region-city">' +
+          '<option value="">Selecione o município…</option>' +
+          cities.map((ci) => '<option value="' + ci + '">' + esc(titleCity(DS.c[ci][0])) + '</option>').join('') +
+          '</select></label></div><div id="vp-region-city-result"></div>';
+      }
+      if (audience === 'parlamentar') {
+        const people = Array.from(region.personVotes.keys())
+          .sort((a, b) => DS.p[a][1].localeCompare(DS.p[b][1], 'pt-BR'));
+        return '<div class="vp-region-controls"><label>Parlamentar<select id="vp-region-person">' +
+          '<option value="">Selecione o parlamentar…</option>' +
+          people.map((pi) => '<option value="' + pi + '">' + esc(DS.p[pi][1]) + ' (' + esc(DS.p[pi][3]) + ' · ' + esc(DS.p[pi][2]) + ')</option>').join('') +
+          '</select></label></div><div id="vp-region-person-result"></div>';
+      }
+      return '';
+    }
+
+    function bindExtra(region) {
+      const citySel = $('vp-region-city');
+      if (citySel) citySel.addEventListener('change', () => {
+        const box = $('vp-region-city-result');
+        if (citySel.value === '') { box.innerHTML = ''; return; }
+        const ci = Number(citySel.value);
+        const rows = DS.v.filter((v) => v[1] === ci)
+          .map((v) => ({ p: DS.p[v[0]], votes: v[2] }))
+          .sort((a, b) => b.votes - a.votes).slice(0, 15);
+        box.innerHTML = '<h3>Parlamentares com voto em ' + esc(titleCity(DS.c[ci][0])) + '</h3>' +
+          '<p class="vp-hint">Vínculo potencial pelo voto registrado na base de demonstração — não comprova relação institucional nem emenda destinada ao município.</p>' +
+          '<ol class="vp-rank">' + rows.map((r) =>
+            '<li><span><strong>' + esc(r.p[1]) + '</strong> <small>' + esc(r.p[3]) + ' · ' + esc(r.p[2]) + '</small></span><b>' + fmt(r.votes) + ' votos</b></li>').join('') + '</ol>';
+      });
+      const personSel = $('vp-region-person');
+      if (personSel) personSel.addEventListener('change', () => {
+        const box = $('vp-region-person-result');
+        if (personSel.value === '') { box.innerHTML = ''; return; }
+        const pi = Number(personSel.value);
+        const p = DS.p[pi];
+        const ranked = Array.from(region.personVotes.entries())
+          .filter(([i]) => DS.p[i][2] === p[2]).sort((a, b) => b[1] - a[1]);
+        const pos = ranked.findIndex(([i]) => i === pi) + 1;
+        const votes = region.personVotes.get(pi) || 0;
+        const topCities = DS.v.filter((v) => v[0] === pi && regionData.cityRegion[v[1]] === region.idx)
+          .sort((a, b) => b[2] - a[2]).slice(0, 10);
+        box.innerHTML = '<h3>' + esc(p[1]) + ' na região ' + esc(region.nome) + '</h3>' +
+          '<p><strong>' + fmt(votes) + ' votos</strong> (' + pct(votes, region.totalEsfera[p[2]]) + ' dos votos ' +
+          esc(p[2].toLowerCase()) + 's da região na base) · <strong>' + pos + 'ª posição</strong> entre ' + fmt(ranked.length) +
+          ' parlamentares da esfera com voto na região · voto em ' + fmt(region.personCities.get(pi).size) +
+          ' de ' + fmt(region.cities.length) + ' municípios.</p>' +
+          '<h4>Municípios que sustentam a votação</h4><ol class="vp-rank">' + topCities.map((v) =>
+            '<li><span>' + esc(titleCity(DS.c[v[1]][0])) + '</span><b>' + fmt(v[2]) + ' votos</b></li>').join('') + '</ol>';
+      });
+    }
+
+    function render() {
+      const val = $('vp-region-select').value;
+      const extra = $('vp-region-extra');
+      const box = $('vp-region-results');
+      if (val === '') {
+        extra.innerHTML = '';
+        box.innerHTML = '<p class="vp-hint">Selecione uma região para ver parlamentares, municípios e gestão. ' +
+          'Base de demonstração de Minas Gerais; votação não homologada com o TSE.</p>';
+        return;
+      }
+      const region = regionData.regions[Number(val)];
+      extra.innerHTML = extraHtml(region);
+      bindExtra(region);
+      const rows = personRows(region);
+      const gest = gestaoNaRegiao(region);
+      const gestTotal = Object.keys(gest).reduce((a, k) => a + gest[k], 0);
+      const cities = region.cities.slice()
+        .sort((a, b) => (region.cityVotes.get(b) || 0) - (region.cityVotes.get(a) || 0));
+      box.innerHTML =
+        '<div class="vp-kpis">' +
+        '<div><b>' + fmt(region.cities.length) + '</b><span>municípios</span></div>' +
+        '<div><b>' + fmt(region.personVotes.size) + '</b><span>parlamentares com voto</span></div>' +
+        '<div><b>' + fmt(region.total) + '</b><span>votos na região (base)</span></div>' +
+        '<div><b>' + pct(region.total, regionData.totalVotes) + '</b><span>do total da base MG</span></div></div>' +
+        '<h3>Parlamentares com voto na região ' + esc(region.nome) + '</h3>' +
+        '<p class="vp-hint">Participação calculada sobre os votos da mesma esfera na região, somando apenas os 130 deputados da base de demonstração.</p>' +
+        '<ol class="vp-rank">' + rows.slice(0, shownPeople).map((r) =>
+          '<li><span><strong>' + esc(r.nome) + '</strong> <small>' + esc(r.partido) + ' · ' + esc(r.esfera) + ' · ' + esc(r.situacao) +
+          ' · voto em ' + fmt(r.cities) + ' municípios</small></span><b>' + fmt(r.votes) + ' votos · ' + pct(r.votes, region.totalEsfera[r.esfera]) + '</b></li>').join('') + '</ol>' +
+        (rows.length > shownPeople ? '<button type="button" class="vp-more" id="vp-more-people">Mostrar mais parlamentares (' + fmt(rows.length - shownPeople) + ' restantes)</button>' : '') +
+        '<h3>Municípios da região</h3>' +
+        '<ol class="vp-rank">' + cities.slice(0, shownCities).map((ci) =>
+          '<li><span>' + esc(titleCity(DS.c[ci][0])) + ' <small>' + esc(DS.c[ci][1]) + 'º COB (exemplo)</small></span><b>' +
+          fmt(region.cityVotes.get(ci) || 0) + ' votos</b></li>').join('') + '</ol>' +
+        (cities.length > shownCities ? '<button type="button" class="vp-more" id="vp-more-cities">Mostrar mais municípios (' + fmt(cities.length - shownCities) + ' restantes)</button>' : '') +
+        '<h3>Gestão registrada nesta região</h3>' +
+        (gestTotal === 0
+          ? '<p class="vp-hint">Nenhum registro de gestão com município desta região neste aparelho. A gestão da demonstração é local, sem login — não cadastre informação sigilosa.</p>'
+          : '<p>' + Object.keys(gest).map((k) => esc(k.charAt(0).toUpperCase() + k.slice(1)) + ': <strong>' + fmt(gest[k]) + '</strong>').join(' · ') +
+            '</p><p class="vp-hint">Contagem apenas dos registros com município informado nesta região, salvos neste aparelho.</p>') +
+        '<p class="vp-hint">Divisão: ' + esc(REG.divisao) + '. Fonte do agrupamento: ' + esc(REG.fonte) +
+        '. Votação de demonstração, não homologada com o TSE.</p>';
+      const mp = $('vp-more-people');
+      if (mp) mp.addEventListener('click', () => { shownPeople += 30; render(); });
+      const mc = $('vp-more-cities');
+      if (mc) mc.addEventListener('click', () => { shownCities += 30; render(); });
+    }
+
+    sec.querySelectorAll('[data-aud]').forEach((btn) => btn.addEventListener('click', () => {
+      audience = btn.getAttribute('data-aud');
+      sec.querySelectorAll('[data-aud]').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('vp-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      $('vp-aud-hint').textContent = AUDIENCES[audience].hint;
+      shownPeople = 30; shownCities = 30;
+      render();
+    }));
+    ['vp-region-select', 'vp-region-esfera', 'vp-region-order'].forEach((id) =>
+      $(id).addEventListener('change', () => { shownPeople = 30; shownCities = 30; render(); }));
+  }
+
   function toolbar() {
     const bar = document.createElement('nav');
     bar.className = 'vp-toolbar';
     bar.setAttribute('aria-label', 'Produto e demonstração');
     bar.innerHTML =
-      '<button type="button" class="vp-main" id="vp-t-comercial">Apresentação e planos</button>' +
+      '<button type="button" class="vp-main" id="vp-t-regiao">Buscar por região</button>' +
+      '<button type="button" id="vp-t-comercial">Apresentação e planos</button>' +
       '<button type="button" id="vp-t-config">Configurar cliente</button>' +
       '<button type="button" id="vp-t-report">Relatório para a chefia</button>';
     const main = document.querySelector('main');
     if (main && main.parentNode) main.parentNode.insertBefore(bar, main);
+    bar.querySelector('#vp-t-regiao').addEventListener('click', () => {
+      const sec = document.getElementById('vp-regiao');
+      if (sec) { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); const sel = sec.querySelector('#vp-region-select'); if (sel) sel.focus({ preventScroll: true }); }
+    });
     bar.querySelector('#vp-t-comercial').addEventListener('click', openCommercial);
     bar.querySelector('#vp-t-config').addEventListener('click', openConfig);
     bar.querySelector('#vp-t-report').addEventListener('click', openReport);
@@ -226,6 +494,7 @@
 
   applyIdentity();
   toolbar();
+  regionPanel();
   let entered = false;
   try { entered = sessionStorage.getItem(SS_KEY) === '1'; } catch (e) {}
   if (!entered && !location.hash) openSplash();

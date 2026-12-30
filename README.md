@@ -20,6 +20,15 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
   instituição, estado, rótulo e lista das regiões/comandos, cor
   principal e planos-hipótese. O botão **Configurar cliente** permite
   testar a troca de identidade no navegador (salva só neste aparelho).
+- **Busca por região do estado:** porta de entrada por uma das
+  **13 regiões intermediárias do IBGE** em Minas Gerais, com
+  parlamentares com voto na região (ordenáveis por votos,
+  participação, municípios com voto ou nome), municípios da região
+  e gestão registrada filtrada pela região. Atalhos de leitura por
+  público sobre a mesma base: **prefeitura** (município → parlamentares
+  com vínculo pelo voto), **parlamentar** (posição e municípios fortes
+  na região), **associação** (parlamentares da região dos associados) e
+  **assessoria** (território, complementar à área do comando).
 - **Visão do público:** relacionamento territorial por região/comando,
   ficha do parlamentar, gestão de relacionamentos, demandas, projetos,
   emendas e entregas, e **Relatório para a chefia** exportável
@@ -32,6 +41,24 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
 - **PWA instalável:** manifesto, ícones genéricos do produto, service
   worker offline após a primeira visita e convite de instalação sem
   trava de acesso, pronta para hospedar em HTTPS gratuito.
+
+## Divisão regional e fonte
+
+A busca por região usa as **regiões intermediárias do IBGE**
+(Divisão Territorial Brasileira) — 13 em Minas Gerais: Belo Horizonte,
+Montes Claros, Teófilo Otoni, Governador Valadares, Ipatinga,
+Juiz de Fora, Barbacena, Varginha, Pouso Alegre, Uberaba, Uberlândia,
+Patos de Minas e Divinópolis. O agrupamento município → região veio da
+**API de Localidades do IBGE**, consultada em 30/12/2026
+(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/MG/municipios?view=nivelado`;
+documentação em `https://servicodados.ibge.gov.br/api/docs/localidades`),
+casado com os 853 municípios da base por nome normalizado, com 5
+variantes ortográficas casadas manualmente (detalhe em `regioes.js`).
+Contagens conferidas: as 13 regiões somam os 853 municípios e os votos
+regionais somam o total da base. A área dos 6 COBs continua no painel
+como divisão da instituição de exemplo; região intermediária é a
+divisão do estado, defensável para qualquer público. Em outro estado,
+o agrupamento deve ser recarregado da mesma API na implantação.
 
 ## O que é demonstração (limites)
 
@@ -66,7 +93,8 @@ em `~/workspace/painel-cbmmg/` não foram alterados.
 - `index.html` — painel demonstrável completo (base de exemplo MG)
 - `apresentacao.html` — apresentação comercial curta, compartilhável
 - `config.js` — configuração por cliente (editar por implantação)
-- `comercial.js` / `comercial.css` — abertura, apresentação, configuração e relatório
+- `regioes.js` — regiões intermediárias do IBGE e agrupamento dos 853 municípios (fonte no cabeçalho do arquivo)
+- `comercial.js` / `comercial.css` — abertura, busca por região, apresentação, configuração e relatório
 - `manifest.webmanifest`, `sw.js`, `pwa.js`, `icons/`, `favicon.ico`, `404.html` — PWA e hospedagem
 
 Para testar: sirva a pasta em HTTPS ou servidor local

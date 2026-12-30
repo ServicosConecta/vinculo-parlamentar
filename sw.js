@@ -3,13 +3,14 @@
    da primeira visita. Ao publicar uma versao nova do painel, troque
    o numero da versao do cache abaixo (v1 -> v2 ...) para a novidade
    chegar a quem ja instalou. */
-const CACHE = 'vinculo-parlamentar-demo-v1';
+const CACHE = 'vinculo-parlamentar-demo-v2';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './pwa.js',
   './config.js',
+  './regioes.js',
   './comercial.js',
   './comercial.css',
   './apresentacao.html',

@@ -20,7 +20,7 @@ window.PAINEL_CONFIG = {
     nome: 'Vínculo Parlamentar',
     nomeProvisorio: true,
     slogan: 'Relacionamento territorial e gestão parlamentar para assessorias e profissionais de relações institucionais',
-    versao: 'Demonstração comercial 1.0 · 30/12/2026'
+    versao: 'Demonstração comercial 1.1 · 30/12/2026'
   },
   cliente: {
     instituicao: 'Instituição demonstrativa (exemplo: CBMMG)',
