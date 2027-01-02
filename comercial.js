@@ -392,7 +392,8 @@
     const cityRegion = DS.c.map((c, i) => codes.charCodeAt(i) - 97);
     const regions = REG.regioes.map((r, ri) => ({
       id: r.id, nome: r.nome, idx: ri,
-      cities: [], cityVotes: new Map(), personVotes: new Map(), personCities: new Map(),
+      cities: [], cityVotes: new Map(), cityVotesEsfera: { Estadual: new Map(), Federal: new Map() },
+      personVotes: new Map(), personCities: new Map(),
       total: 0, totalEsfera: { Estadual: 0, Federal: 0 }
     }));
     DS.c.forEach((c, ci) => { regions[cityRegion[ci]].cities.push(ci); });
@@ -404,6 +405,7 @@
       const esfera = DS.p[v[0]] && DS.p[v[0]][2];
       if (r.totalEsfera[esfera] != null) r.totalEsfera[esfera] += v[2];
       r.cityVotes.set(v[1], (r.cityVotes.get(v[1]) || 0) + v[2]);
+      if (r.cityVotesEsfera[esfera]) r.cityVotesEsfera[esfera].set(v[1], (r.cityVotesEsfera[esfera].get(v[1]) || 0) + v[2]);
       r.personVotes.set(v[0], (r.personVotes.get(v[0]) || 0) + v[2]);
       if (!r.personCities.has(v[0])) r.personCities.set(v[0], new Set());
       r.personCities.get(v[0]).add(v[1]);
@@ -526,7 +528,9 @@
           '</select></label></div><div id="vp-region-city-result"></div>';
       }
       if (audience === 'parlamentar') {
+        const esferaSel = $('vp-region-esfera').value;
         const people = Array.from(region.personVotes.keys())
+          .filter((pi) => !esferaSel || DS.p[pi][2] === esferaSel)
           .sort((a, b) => DS.p[a][1].localeCompare(DS.p[b][1], 'pt-BR'));
         return '<div class="vp-region-controls"><label>Parlamentar<select id="vp-region-person">' +
           '<option value="">Selecione o parlamentar…</option>' +
@@ -542,10 +546,11 @@
         const box = $('vp-region-city-result');
         if (citySel.value === '') { box.innerHTML = ''; return; }
         const ci = Number(citySel.value);
-        const rows = DS.v.filter((v) => v[1] === ci)
+        const esferaSel = $('vp-region-esfera').value;
+        const rows = DS.v.filter((v) => v[1] === ci && (!esferaSel || DS.p[v[0]][2] === esferaSel))
           .map((v) => ({ p: DS.p[v[0]], votes: v[2] }))
           .sort((a, b) => b.votes - a.votes).slice(0, 15);
-        box.innerHTML = '<h3>Parlamentares com voto em ' + esc(titleCity(DS.c[ci][0])) + '</h3>' +
+        box.innerHTML = '<h3>Parlamentares' + (esferaSel ? ' ' + (esferaSel === 'Estadual' ? 'estaduais' : 'federais') : '') + ' com voto em ' + esc(titleCity(DS.c[ci][0])) + '</h3>' +
           '<p class="vp-hint">Vínculo potencial pelo voto registrado na base homologada com o TSE (versão homologada-2026.1) — não comprova relação institucional nem emenda destinada ao município.</p>' +
           '<ol class="vp-rank">' + rows.map((r) =>
             '<li><span><strong>' + esc(r.p[1]) + '</strong> <small>' + esc(r.p[3]) + ' · ' + esc(r.p[2]) + '</small></span><b>' + fmt(r.votes) + ' votos</b></li>').join('') + '</ol>';
@@ -655,17 +660,20 @@
       extra.innerHTML = extraHtml(region);
       bindExtra(region);
       const rows = personRows(region);
+      const esferaSel = $('vp-region-esfera').value;
+      const votosFiltro = esferaSel ? region.totalEsfera[esferaSel] : region.total;
+      const cityVotesFiltro = esferaSel ? region.cityVotesEsfera[esferaSel] : region.cityVotes;
       const gest = gestaoNaRegiao(region);
       const gestTotal = Object.keys(gest).reduce((a, k) => a + gest[k], 0);
       const cities = region.cities.slice()
-        .sort((a, b) => (region.cityVotes.get(b) || 0) - (region.cityVotes.get(a) || 0));
+        .sort((a, b) => (cityVotesFiltro.get(b) || 0) - (cityVotesFiltro.get(a) || 0));
       box.innerHTML =
         '<div class="vp-kpis">' +
         '<div><b>' + fmt(region.cities.length) + '</b><span>municípios</span></div>' +
-        '<div><b>' + fmt(region.personVotes.size) + '</b><span>parlamentares com voto</span></div>' +
-        '<div><b>' + fmt(region.total) + '</b><span>votos na região (base)</span></div>' +
-        '<div><b>' + pct(region.total, regionData.totalVotes) + '</b><span>do total da base MG</span></div></div>' +
-        '<h3>Parlamentares com voto na região ' + esc(region.nome) + '</h3>' +
+        '<div><b>' + fmt(rows.length) + '</b><span>parlamentares' + (esferaSel ? ' ' + (esferaSel === 'Estadual' ? 'estaduais' : 'federais') : '') + ' com voto</span></div>' +
+        '<div><b>' + fmt(votosFiltro) + '</b><span>votos' + (esferaSel ? ' ' + (esferaSel === 'Estadual' ? 'estaduais' : 'federais') : '') + ' na região (base)</span></div>' +
+        '<div><b>' + pct(votosFiltro, regionData.totalVotes) + '</b><span>do total da base MG</span></div></div>' +
+        '<h3>Parlamentares' + (esferaSel ? ' ' + (esferaSel === 'Estadual' ? 'estaduais' : 'federais') : '') + ' com voto na região ' + esc(region.nome) + '</h3>' +
         '<p class="vp-hint">Participação calculada sobre os votos da mesma esfera na região, somando apenas os 130 deputados da base homologada com o TSE (versão homologada-2026.1).</p>' +
         '<ol class="vp-rank">' + rows.slice(0, shownPeople).map((r) =>
           '<li><span><strong>' + esc(r.nome) + '</strong> <small>' + esc(r.partido) + ' · ' + esc(r.esfera) + ' · ' + esc(r.situacao) +
@@ -674,7 +682,7 @@
         '<h3>Municípios da região</h3>' +
         '<ol class="vp-rank">' + cities.slice(0, shownCities).map((ci) =>
           '<li><span>' + esc(titleCity(DS.c[ci][0])) + ' <small>' + 'região do IBGE</small></span><b>' +
-          fmt(region.cityVotes.get(ci) || 0) + ' votos</b></li>').join('') + '</ol>' +
+          fmt(cityVotesFiltro.get(ci) || 0) + ' votos</b></li>').join('') + '</ol>' +
         (cities.length > shownCities ? '<button type="button" class="vp-more" id="vp-more-cities">Mostrar mais municípios (' + fmt(cities.length - shownCities) + ' restantes)</button>' : '') +
         '<h3>Gestão registrada nesta região</h3>' +
         (gestTotal === 0
