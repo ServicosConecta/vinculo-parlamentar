@@ -1,7 +1,7 @@
 /* Vínculo Parlamentar (nome provisório) — camada comercial demonstrável.
    Abertura do produto, apresentação/planos, configuração por cliente
    (identidade e rótulos) e relatório para a chefia.
-   Não altera a base de dados de exemplo nem envia dado algum. */
+   Não altera a base de dados (MG, homologada-2026.1) nem envia dado algum. */
 (() => {
   'use strict';
   const base = window.PAINEL_CONFIG || {};
@@ -27,7 +27,7 @@
     const sub = document.querySelector('.headersub');
     if (sub) sub.textContent = c.instituicao + ' · ' + c.estado + ' · demonstração';
     const kicker = document.querySelector('.preview-kicker');
-    if (kicker) kicker.textContent = 'ASSESSORIAS E RELAÇÕES INSTITUCIONAIS · ' + String(c.estado || '').toUpperCase() + ' (BASE DE EXEMPLO)';
+    if (kicker) kicker.textContent = 'ASSESSORIAS E RELAÇÕES INSTITUCIONAIS · ' + String(c.estado || '').toUpperCase() + ' · BASE HOMOLOGADA COM O TSE';
     const root = document.documentElement.style;
     if (c.corPrimaria) root.setProperty('--red', c.corPrimaria);
     if (c.corSecundaria) root.setProperty('--red2', c.corSecundaria);
@@ -68,29 +68,60 @@
     const sel = sec.querySelector('#vp-region-select');
     if (sel) setTimeout(() => sel.focus({ preventScroll: true }), 450);
   }
+  function goParlamentar() {
+    const btn = document.querySelector('.navbtn[data-page="search"]');
+    if (btn) btn.click();
+    const alvo = document.querySelector('.directory-heading') || document.getElementById('searchName');
+    if (alvo) setTimeout(() => alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  function goMunicipio() {
+    const btn = document.querySelector('.navbtn[data-page="cities"]');
+    if (btn) btn.click();
+    const alvo = document.getElementById('page-cities');
+    if (alvo) setTimeout(() => alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
   function enterDemo() {
     try { sessionStorage.setItem(SS_KEY, '1'); } catch (e) {}
     closeOverlay();
   }
 
+  /* Tela inicial (1.6): topo limpo, título direto, números em destaque
+     e três caminhos com palavra, ligando às telas que já existem.
+     A ressalva de nome provisório fica nos materiais comerciais
+     (apresentação, banner e rodapé), fora da tela inicial. */
+  const startStatsHtml =
+    '<div class="vp-start-stats">' +
+    '<div><b>130</b><span>deputados</span></div>' +
+    '<div><b>853</b><span>municípios</span></div>' +
+    '<div><b>13</b><span>regiões do IBGE em MG</span></div></div>';
+  const startNoteHtml =
+    '<p class="vp-start-note"><strong>Base homologada com o TSE</strong>, conferida em 01/01/2027 ' +
+    '(versão homologada-2026.1). Gestão salva só neste aparelho, sem login. ' +
+    'Não cadastre informação sigilosa.</p>';
+
   function openSplash() {
     const ov = overlay(
       '<div class="vp-logo"><span class="vp-mark">' + mark + '</span><span><b>' + esc(cfg.produto.nome) + '</b>' +
-      '<small>Nome provisório do produto · ' + esc(cfg.produto.versao || '') + '</small></span></div>' +
-      '<p class="vp-kicker" style="margin-top:20px">Assessorias · instituições · prefeituras · parlamentares · associações</p>' +
-      '<h1>Quem tem voto no seu território, o que já foi pedido e o que foi entregue — num lugar só.</h1>' +
-      '<p>Comece pela <strong>região do estado</strong>: veja os parlamentares com voto nela, os municípios e a gestão registrada. ' +
-      'A mesma base atende a assessoria que acompanha o território, a prefeitura que procura quem tem vínculo com a cidade, ' +
-      'o parlamentar que quer saber onde está forte e a associação que monta a pauta da região.</p>' +
-      '<span class="vp-badge">130 deputados · 853 municípios</span>' +
-      '<span class="vp-badge">13 regiões do IBGE em MG</span>' +
-      '<span class="vp-badge">Relatório para a chefia</span>' +
-      '<span class="vp-badge">Celular e computador</span>' +
-      avisosHtml() +
-      '<div class="vp-cta"><button type="button" id="vp-enter">Buscar por região</button>' +
-      '<button type="button" class="vp-ghost" id="vp-plans">Apresentação e planos</button></div>',
+      '<small>Demonstração comercial 1.6</small></span></div>' +
+      '<h1 class="vp-start-title">Quem tem voto no seu território</h1>' +
+      '<p class="vp-start-lead">Veja os parlamentares com voto na sua região e no seu município — ' +
+      'e acompanhe o que já foi pedido e o que foi entregue.</p>' +
+      startStatsHtml +
+      '<p class="vp-start-ask">Por onde você quer começar?</p>' +
+      '<div class="vp-paths">' +
+      '<button type="button" class="vp-path vp-path-main" id="vp-enter"><b>Buscar por região</b>' +
+      '<span>Mapa das 13 regiões de Minas Gerais</span></button>' +
+      '<button type="button" class="vp-path" id="vp-enter-person"><b>Buscar parlamentar</b>' +
+      '<span>Diretório com os 130 deputados</span></button>' +
+      '<button type="button" class="vp-path" id="vp-enter-city"><b>Buscar município</b>' +
+      '<span>Quem tem voto na sua cidade</span></button></div>' +
+      startNoteHtml +
+      '<button type="button" class="vp-plans-link" id="vp-plans">Apresentação e planos</button>',
       'Abertura do produto');
+    ov.querySelector('.vp-sheet').classList.add('vp-sheet-start');
     ov.querySelector('#vp-enter').addEventListener('click', () => { enterDemo(); goRegion(); });
+    ov.querySelector('#vp-enter-person').addEventListener('click', () => { enterDemo(); goParlamentar(); });
+    ov.querySelector('#vp-enter-city').addEventListener('click', () => { enterDemo(); goMunicipio(); });
     ov.querySelector('#vp-plans').addEventListener('click', openCommercial);
   }
 
@@ -149,8 +180,8 @@
       '<label for="vp-regioes">Regiões do cliente (uma por linha)</label><textarea id="vp-regioes">' + esc((c.regioes || []).join('\n')) + '</textarea>' +
       '<label for="vp-cor">Cor principal</label><input id="vp-cor" type="color" value="' + esc(c.corPrimaria || '#123a5f') + '">' +
       '<div class="vp-cta"><button type="submit">Aplicar configuração</button>' +
-      '<button type="button" class="vp-ghost" id="vp-reset">Voltar ao exemplo</button></div></form>' +
-      '<div class="vp-warn"><strong>Limite desta demonstração:</strong> a identidade e os rótulos mudam, mas a base de dados continua sendo a de exemplo de Minas Gerais. Outra instituição/estado exige carga de dados do TSE, homologação e login com banco compartilhado — previstos para a versão comercial.</div>',
+      '<button type="button" class="vp-ghost" id="vp-reset">Voltar à configuração inicial</button></div></form>' +
+      '<div class="vp-warn"><strong>Limite desta demonstração:</strong> a identidade e os rótulos mudam, mas a base de dados continua sendo a de Minas Gerais homologada com o TSE (versão homologada-2026.1). Outra instituição/estado exige carga de dados do TSE, homologação e login com banco compartilhado — previstos para a versão comercial.</div>',
       'Configurar cliente');
     ov.querySelector('#vp-close').addEventListener('click', closeOverlay);
     ov.querySelector('#vp-reset').addEventListener('click', () => {
@@ -204,7 +235,7 @@
       '<div class="vp-logo"><span class="vp-mark">' + mark + '</span><span><b>' + esc(cfg.produto.nome) + '</b>' +
       '<small>Relatório para a chefia · ' + esc(hoje) + '</small></span></div>' +
       '<h2>' + esc(c.instituicao) + ' — ' + esc(c.estado) + '</h2>' +
-      '<p>Resumo da atuação parlamentar territorial gerado a partir do painel. Base de exemplo: ' + esc(cfg.demonstracao.baseExemplo || '') + '.</p>' +
+      '<p>Resumo da atuação parlamentar territorial gerado a partir do painel. Base: ' + esc(cfg.demonstracao.baseExemplo || '') + '.</p>' +
       '<h2>' + esc(c.regioesRotulo || 'Regiões') + '</h2><ul>' + regioes + '</ul>' +
       '<h2>Gestão registrada neste aparelho</h2>' +
       (total === 0
@@ -258,21 +289,25 @@
     sec.setAttribute('aria-label', 'Apresentação do produto');
     sec.innerHTML =
       '<div class="vp-hero-card">' +
-      '<p class="vp-kicker">Assessorias · instituições · prefeituras · parlamentares · associações</p>' +
-      '<h1>Quem tem voto no seu território, o que já foi pedido e o que foi entregue.</h1>' +
-      '<p class="vp-lead">O ' + esc(cfg.produto.nome) + ' (nome provisório) organiza o relacionamento parlamentar por região: ' +
-      'votação, municípios, demandas, emendas e entregas num lugar só, com relatório pronto para a chefia — sem depender de planilha nem da memória de quem está na função.</p>' +
+      '<p class="vp-kicker">Minas Gerais · base homologada com o TSE</p>' +
+      '<h1>Quem tem voto no seu território</h1>' +
+      '<p class="vp-lead">Votação por região e município, com demandas, emendas e entregas registradas — ' +
+      'num lugar só, com relatório pronto para a chefia.</p>' +
       '<div class="vp-hero-stats">' +
-      '<div><b>13</b><span>regiões do IBGE em MG</span></div>' +
-      '<div><b>130</b><span>deputados na base</span></div>' +
+      '<div><b>130</b><span>deputados</span></div>' +
       '<div><b>853</b><span>municípios</span></div>' +
-      '<div><b>MG</b><span>base de exemplo</span></div></div>' +
+      '<div><b>13</b><span>regiões do IBGE em MG</span></div></div>' +
       '<div class="vp-cta"><button type="button" id="vp-hero-region">Buscar por região</button>' +
-      '<button type="button" class="vp-ghost" id="vp-hero-plans">Apresentação e planos</button></div>' +
-      '<p class="vp-hero-note">Demonstração com base de exemplo de Minas Gerais. Votação não homologada com o TSE; gestão só neste aparelho, sem login. Não cadastre informação sigilosa.</p>' +
+      '<button type="button" class="vp-ghost" id="vp-hero-person">Buscar parlamentar</button>' +
+      '<button type="button" class="vp-ghost" id="vp-hero-city">Buscar município</button></div>' +
+      '<p class="vp-hero-note">Demonstração comercial 1.6. Base homologada com o TSE, conferida em 01/01/2027 ' +
+      '(versão homologada-2026.1); gestão salva só neste aparelho, sem login. Não cadastre informação sigilosa. ' +
+      '<button type="button" class="vp-hero-plans" id="vp-hero-plans">Apresentação e planos</button></p>' +
       '</div>';
     insertBeforeAnchor(sec);
     sec.querySelector('#vp-hero-region').addEventListener('click', goRegion);
+    sec.querySelector('#vp-hero-person').addEventListener('click', goParlamentar);
+    sec.querySelector('#vp-hero-city').addEventListener('click', goMunicipio);
     sec.querySelector('#vp-hero-plans').addEventListener('click', openCommercial);
   }
 
@@ -308,7 +343,7 @@
     section('vp-funcionalidades',
       '<p class="vp-kicker">Funcionalidades</p>' +
       '<h2>O que a ferramenta entrega</h2>' +
-      '<p class="vp-sub">Na demonstração, a gestão fica só neste aparelho e a base é o exemplo de Minas Gerais. Login, banco compartilhado e base homologada entram na versão comercial.</p>' +
+      '<p class="vp-sub">Na demonstração, a gestão fica só neste aparelho e a base é a de Minas Gerais homologada com o TSE (versão homologada-2026.1). Login e banco compartilhado entram na versão comercial.</p>' +
       '<div class="vp-feat-grid">' + feats.map((f) =>
         '<div class="vp-feat"><h3>' + esc(f[0]) + '</h3><p>' + esc(f[1]) + '</p></div>').join('') + '</div>');
   }
@@ -335,7 +370,7 @@
     const div = document.createElement('div');
     div.className = 'vp-divider';
     div.innerHTML = '<b>Painel completo da demonstração</b>' +
-      'Abaixo, a base de exemplo de Minas Gerais como ela é: votação por região, diretório de parlamentares, municípios, gestão e dados. Votação não homologada com o TSE.';
+      'Abaixo, a base de Minas Gerais como ela é: votação por região, diretório de parlamentares, municípios, gestão e dados. Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1.';
     insertBeforeAnchor(div);
   }
 
@@ -453,7 +488,7 @@
       '<option value="municipios">Mais municípios com voto</option><option value="nome">Nome</option></select></label></div>' +
       '<div id="vp-region-extra"></div>' +
       '<div id="vp-region-results"><p class="vp-hint">Selecione uma região para ver parlamentares, municípios e gestão. ' +
-      'Base de demonstração de Minas Gerais; votação não homologada com o TSE.</p></div>';
+      'Base de Minas Gerais; Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1.</p></div>';
     insertBeforeAnchor(sec);
 
     let audience = 'assessoria';
@@ -587,7 +622,7 @@
         paths + labels + '</svg>' +
         '<div class="vp-map-legend"><span>Menos votos</span><i aria-hidden="true"></i><span>Mais votos na região</span></div>' +
         '<p class="vp-hint" id="vp-map-selected">Toque numa região do mapa ou use a lista abaixo.</p>' +
-        '<p class="vp-hint">Intensidade da cor pelos votos de cada região na base de demonstração (não homologada com o TSE). ' +
+        '<p class="vp-hint">Intensidade da cor pelos votos de cada região na base homologada com o TSE (versão homologada-2026.1). ' +
         'Contornos: ' + esc(MAP.fonte) + '.</p>';
       mapPaths = Array.prototype.slice.call(box.querySelectorAll('path[data-region-idx]'));
       const choose = (idx) => {
@@ -613,7 +648,7 @@
       if (val === '') {
         extra.innerHTML = '';
         box.innerHTML = '<p class="vp-hint">Selecione uma região para ver parlamentares, municípios e gestão. ' +
-          'Base de demonstração de Minas Gerais; votação não homologada com o TSE.</p>';
+          'Base de Minas Gerais; Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1.</p>';
         return;
       }
       const region = regionData.regions[Number(val)];
@@ -647,7 +682,7 @@
           : '<p>' + Object.keys(gest).map((k) => esc(k.charAt(0).toUpperCase() + k.slice(1)) + ': <strong>' + fmt(gest[k]) + '</strong>').join(' · ') +
             '</p><p class="vp-hint">Contagem apenas dos registros com município informado nesta região, salvos neste aparelho.</p>') +
         '<p class="vp-hint">Divisão: ' + esc(REG.divisao) + '. Fonte do agrupamento: ' + esc(REG.fonte) +
-        '. Votação de demonstração, não homologada com o TSE.</p>';
+        '. Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1.</p>';
       const mp = $('vp-more-people');
       if (mp) mp.addEventListener('click', () => { shownPeople += 30; render(); });
       const mc = $('vp-more-cities');

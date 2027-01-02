@@ -4,7 +4,7 @@
    Fonte do agrupamento município -> região intermediária:
    API de Localidades do IBGE, consultada em 30/12/2026:
    https://servicodados.ibge.gov.br/api/v1/localidades/estados/MG/municipios?view=nivelado
-   Casamento com os 853 municípios da base de exemplo por nome
+   Casamento com os 853 municípios da base de Minas Gerais por nome
    normalizado (sem acento/caixa); 5 variantes ortográficas da base
    foram casadas manualmente com o nome oficial do IBGE:
    "Barao de Monte Alto" = Barão do Monte Alto; "Dona Eusebia" =
@@ -17,7 +17,8 @@
    municípios, gestão, auditoria e relatórios. Na base incorporada
    (index.html, dataset.c), o segundo campo de cada município é o
    índice desta região, de 1 a 13, nesta mesma ordem.
-   Limite: base de demonstração, votação não homologada com o TSE. */
+   Base de MG homologada com o TSE (versão homologada-2026.1, conferido em 01/01/2027);
+   demonstração com gestão salva só no aparelho, sem login. */
 window.PAINEL_REGIOES = {
   divisao: 'Regiões intermediárias do IBGE (Minas Gerais)',
   fonte: 'IBGE, API de Localidades (Divisão Territorial Brasileira), consulta em 30/12/2026',

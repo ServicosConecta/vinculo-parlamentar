@@ -9,7 +9,8 @@
    caminhos SVG (viewBox abaixo) com simplificação leve adicional.
    Os códigos são os mesmos de regioes.js. Contorno de referência
    territorial, não é carta oficial nem substitui a malha do IBGE.
-   Limite: base de demonstração, votação não homologada com o TSE. */
+   Base de MG homologada com o TSE (versão homologada-2026.1, conferido em 01/01/2027);
+   demonstração com gestão salva só no aparelho, sem login. */
 window.PAINEL_MAPA_MG = {
   viewBox: '0 0 1000 818',
   fonte: 'IBGE, API de Malhas (malha das regiões intermediárias, qualidade mínima), consulta em 30/12/2026',

@@ -10,7 +10,8 @@
 
    ATENÇÃO — limite da demonstração: trocar instituição, estado
    e regiões aqui muda a identidade e os rótulos exibidos, mas a
-   BASE DE DADOS continua sendo a de exemplo (Minas Gerais,
+   BASE DE DADOS continua sendo a de Minas Gerais homologada
+   com o TSE (versão homologada-2026.1, conferida em 01/01/2027;
    130 deputados, 853 municípios, 13 regiões intermediárias do
    IBGE em todos os filtros, na ficha, na gestão e nos relatórios).
    Carregar a
@@ -22,7 +23,7 @@ window.PAINEL_CONFIG = {
     nome: 'Vínculo Parlamentar',
     nomeProvisorio: true,
     slogan: 'Relacionamento territorial e gestão parlamentar para assessorias e profissionais de relações institucionais',
-    versao: 'Demonstração comercial 1.5 · 30/12/2026'
+    versao: 'Demonstração comercial 1.6 · base homologada-2026.1'
   },
   cliente: {
     instituicao: 'Instituição demonstrativa',
@@ -49,10 +50,15 @@ window.PAINEL_CONFIG = {
   },
   demonstracao: {
     ativa: true,
-    baseExemplo: 'Minas Gerais — 130 deputados, 853 municípios e 13 regiões intermediárias do IBGE',
+    baseExemplo: 'Minas Gerais — 130 deputados, 853 municípios e 13 regiões intermediárias do IBGE · Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1',
+    baseHomologada: {
+      fonte: 'TSE — Portal de Dados Abertos, conjunto Resultados - 2026',
+      conferidoEm: '01/01/2027',
+      versao: 'homologada-2026.1'
+    },
     avisos: [
-      'Votação de demonstração, não homologada com o TSE: não usar como fonte oficial.',
-      'Gestão vazia ou com registros de exemplo neste aparelho, sem login e sem banco compartilhado.',
+      'Votação homologada com o TSE — Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1.',
+      'Gestão de demonstração neste aparelho, sem login e sem banco compartilhado.',
       'Não cadastre informação sigilosa nesta demonstração.'
     ]
   },

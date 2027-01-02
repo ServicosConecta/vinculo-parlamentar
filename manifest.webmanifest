@@ -1,7 +1,7 @@
 {
   "name": "Vínculo Parlamentar — demonstração",
   "short_name": "Vínculo Parl.",
-  "description": "Relacionamento territorial e gestão parlamentar para assessorias e profissionais de relações institucionais. Demonstração com base de exemplo; votação não homologada.",
+  "description": "Relacionamento territorial e gestão parlamentar para assessorias e profissionais de relações institucionais. Demonstração com base de Minas Gerais homologada com o TSE (Fonte: TSE, conferido em 01/01/2027, versão homologada-2026.1); gestão só no aparelho, sem login.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
