@@ -546,7 +546,7 @@
           .map((v) => ({ p: DS.p[v[0]], votes: v[2] }))
           .sort((a, b) => b.votes - a.votes).slice(0, 15);
         box.innerHTML = '<h3>Parlamentares com voto em ' + esc(titleCity(DS.c[ci][0])) + '</h3>' +
-          '<p class="vp-hint">Vínculo potencial pelo voto registrado na base de demonstração — não comprova relação institucional nem emenda destinada ao município.</p>' +
+          '<p class="vp-hint">Vínculo potencial pelo voto registrado na base homologada com o TSE (versão homologada-2026.1) — não comprova relação institucional nem emenda destinada ao município.</p>' +
           '<ol class="vp-rank">' + rows.map((r) =>
             '<li><span><strong>' + esc(r.p[1]) + '</strong> <small>' + esc(r.p[3]) + ' · ' + esc(r.p[2]) + '</small></span><b>' + fmt(r.votes) + ' votos</b></li>').join('') + '</ol>';
       });
@@ -666,7 +666,7 @@
         '<div><b>' + fmt(region.total) + '</b><span>votos na região (base)</span></div>' +
         '<div><b>' + pct(region.total, regionData.totalVotes) + '</b><span>do total da base MG</span></div></div>' +
         '<h3>Parlamentares com voto na região ' + esc(region.nome) + '</h3>' +
-        '<p class="vp-hint">Participação calculada sobre os votos da mesma esfera na região, somando apenas os 130 deputados da base de demonstração.</p>' +
+        '<p class="vp-hint">Participação calculada sobre os votos da mesma esfera na região, somando apenas os 130 deputados da base homologada com o TSE (versão homologada-2026.1).</p>' +
         '<ol class="vp-rank">' + rows.slice(0, shownPeople).map((r) =>
           '<li><span><strong>' + esc(r.nome) + '</strong> <small>' + esc(r.partido) + ' · ' + esc(r.esfera) + ' · ' + esc(r.situacao) +
           ' · voto em ' + fmt(r.cities) + ' municípios</small></span><b>' + fmt(r.votes) + ' votos · ' + pct(r.votes, region.totalEsfera[r.esfera]) + '</b></li>').join('') + '</ol>' +
